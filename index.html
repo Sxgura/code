@@ -20,6 +20,9 @@
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;height:100%;background:#000;color:var(--txt);overflow-x:hidden;}
   body{min-height:100vh;background:#000;}
+  ::selection{background:rgba(255,26,60,.4);color:#fff;}
+  ::-moz-selection{background:rgba(255,26,60,.4);color:#fff;}
+  input,textarea{-webkit-tap-highlight-color:transparent;}
 
   /* ---------- splash ---------- */
   #splash{
@@ -88,11 +91,14 @@
   .field svg.ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;opacity:.6;}
   .field input{
     width:100%;padding:14px 14px 14px 42px;border-radius:14px;
-    background:rgba(255,255,255,.03);border:1px solid var(--line);
+    background:#0a0a0a;border:1px solid #272727;
     color:var(--txt);font-size:15px;outline:none;transition:border-color .2s, box-shadow .2s;
+    caret-color:var(--red2);
   }
   .field input::placeholder{color:#5c5c5c;}
-  .field input:focus{border-color:var(--red2);box-shadow:0 0 0 3px rgba(255,59,86,.18);}
+  .field input:focus{border-color:#3a3a3a;box-shadow:none;}
+  .field input::selection{background:rgba(255,26,60,.4);color:#fff;}
+  .field.invalid input{border-color:var(--red) !important;box-shadow:0 0 0 3px rgba(255,26,60,.16);animation:shake .35s ease;}
   .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;opacity:.7;padding:4px;}
   .eye svg{width:19px;height:19px;display:block;}
 
@@ -274,7 +280,7 @@
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth, GoogleAuthProvider, signInWithPopup,
+  getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -309,11 +315,21 @@ function show(name){
   void views[name].offsetWidth;
   views[name].style.animation = "";
 }
-function errBox(id, msg){
+function errBox(id, msg, autohide){
   const e = document.getElementById(id);
+  if(e._t){ clearTimeout(e._t); e._t = null; }
   if(!msg){ e.classList.remove("show"); e.textContent=""; return; }
   e.textContent = msg;
   e.classList.add("show");
+  if(autohide !== false){
+    e._t = setTimeout(()=>{ e.classList.remove("show"); e.textContent=""; }, 3000);
+  }
+}
+// marca en rojo los campos indicados y los regresa a la normalidad solos a los 3 segundos
+function markInvalid(ids){
+  const fields = ids.map(id => document.getElementById(id).closest(".field"));
+  fields.forEach(f => f.classList.add("invalid"));
+  setTimeout(()=> fields.forEach(f => f.classList.remove("invalid")), 3000);
 }
 function okBox(id, msg){
   const e = document.getElementById(id);
@@ -339,6 +355,8 @@ function friendly(err){
     "auth/too-many-requests": "Demasiados intentos. Espera un momento e intenta de nuevo.",
     "auth/popup-closed-by-user": "Cerraste la ventana de Google antes de terminar.",
     "auth/network-request-failed": "Sin conexión a internet.",
+    "auth/unauthorized-domain": "Esta dirección web no está autorizada en Firebase todavía (Authentication → Settings → Authorized domains).",
+    "auth/account-exists-with-different-credential": "Ya existe una cuenta con ese correo, pero con otro método de inicio de sesión.",
   };
   return m[c] || "Algo salió mal. Intenta de nuevo.";
 }
@@ -364,13 +382,23 @@ document.getElementById("btnGoogle").onclick = async ()=>{
   const btn = document.getElementById("btnGoogle");
   loading(btn, true, "Conectando...");
   try{
-    await signInWithPopup(auth, google);
+    sessionStorage.setItem("csa_google_redirect", "1");
+    await signInWithRedirect(auth, google);
+    // la página se recarga aquí; onAuthStateChanged/getRedirectResult toman el control al volver
   }catch(err){
     errBox("loginErr", friendly(err));
-  }finally{
     loading(btn, false);
   }
 };
+
+// al volver de Google (signInWithRedirect recarga la página)
+getRedirectResult(auth).catch((err)=>{
+  if(sessionStorage.getItem("csa_google_redirect")){
+    errBox("loginErr", friendly(err));
+  }
+}).finally(()=>{
+  sessionStorage.removeItem("csa_google_redirect");
+});
 
 // ---------- login correo/contraseña ----------
 document.getElementById("formLogin").addEventListener("submit", async (e)=>{
@@ -384,6 +412,7 @@ document.getElementById("formLogin").addEventListener("submit", async (e)=>{
     await signInWithEmailAndPassword(auth, email, pass);
   }catch(err){
     errBox("loginErr", friendly(err));
+    markInvalid(["loginEmail","loginPass"]);
   }finally{
     loading(btn, false);
   }
