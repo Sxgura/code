@@ -165,6 +165,51 @@
     font-weight:700;cursor:pointer;
   }
   .ghost:hover{background:rgba(255,26,60,.08);}
+
+  /* ---------- topbar (home) ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .topbar .tname{font-weight:800;font-size:17px;color:#fff;display:flex;align-items:center;gap:8px;}
+  .topbar .tname .icon-top{width:34px;height:34px;margin:0;border-radius:10px;}
+  .topbar .tname .icon-top svg{width:18px;height:18px;}
+  .iconbtn{
+    width:40px;height:40px;border-radius:50%;border:1px solid #1a1a1a;background:#0a0a0a;color:#fff;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;
+  }
+  .iconbtn:hover{background:rgba(255,26,60,.1);border-color:var(--line);}
+  .iconbtn svg{width:19px;height:19px;}
+
+  /* ---------- settings ---------- */
+  .sect-label{font-size:12px;font-weight:700;letter-spacing:.5px;color:var(--sub);text-transform:uppercase;margin:22px 0 10px;}
+  .sect-label:first-child{margin-top:0;}
+  .row{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 0;border-bottom:1px solid #161616;
+  }
+  .row:last-child{border-bottom:0;}
+  .row .rl{min-width:0;}
+  .row .rl .t{font-weight:700;font-size:14.5px;color:#fff;}
+  .row .rl .d{font-size:12.5px;color:var(--sub);margin-top:2px;}
+  .switch{
+    width:46px;height:26px;border-radius:20px;border:1px solid #2a2a2a;background:#141414;
+    position:relative;cursor:pointer;flex:none;transition:background .2s,border-color .2s;
+  }
+  .switch i{
+    position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#8a8a8a;
+    transition:transform .2s,background .2s;display:block;
+  }
+  .switch.on{background:rgba(255,26,60,.25);border-color:var(--line);}
+  .switch.on i{transform:translateX(20px);background:var(--red);}
+  .switch[disabled]{opacity:.4;cursor:default;}
+  .soon{font-size:10.5px;font-weight:800;letter-spacing:.4px;color:var(--sub);background:#141414;border:1px solid #242424;border-radius:20px;padding:2px 8px;margin-left:8px;}
+  .credits{text-align:center;margin-top:26px;padding-top:18px;border-top:1px solid #161616;}
+  .credits .ct{font-size:12.5px;color:var(--sub);margin-bottom:12px;}
+  .social{display:flex;justify-content:center;gap:14px;}
+  .social a{
+    width:38px;height:38px;border-radius:50%;border:1px solid #1a1a1a;background:#0a0a0a;color:var(--sub);
+    display:flex;align-items:center;justify-content:center;text-decoration:none;
+  }
+  .social a:hover{color:#fff;border-color:var(--line);}
+  .social a svg{width:17px;height:17px;}
 </style>
 </head>
 <body>
@@ -284,8 +329,11 @@
     </div>
   </div>
 
-  <!-- ===== CREAR CLAVE MAESTRA (primera vez) ===== -->
+  <!-- ===== CREAR CLAVE MAESTRA (opcional, desde Configuración) ===== -->
   <div class="view hidden" id="view-mkcreate">
+    <button class="back" id="backFromMkCreate">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Volver
+    </button>
     <div class="icon-top">
       <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l3 3"/></svg>
     </div>
@@ -343,14 +391,84 @@
   </div>
 
   <!-- ===== HOME (placeholder del próximo paso: bóveda) ===== -->
-  <div class="view hidden" id="view-home">
+  <div class="view hidden" id="view-home" style="max-width:460px">
+    <div class="topbar">
+      <div class="tname">
+        <div class="icon-top"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2l7 3.2v6.1c0 5-3 8.9-7 10.7-4-1.8-7-5.7-7-10.7V5.2L12 2z" fill="#fff" opacity=".95"/><path d="M9.2 12.3l2 2 3.6-4.4" stroke="#ff1a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        Code SA
+      </div>
+      <button class="iconbtn" id="btnSettings" title="Configuración">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </div>
     <div class="card" id="home">
       <div class="icon-top">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l7 3.2v6.1c0 5-3 8.9-7 10.7-4-1.8-7-5.7-7-10.7V5.2L12 2z" fill="#fff" opacity=".95"/><path d="M9.2 12.3l2 2 3.6-4.4" stroke="#ff1a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <div class="hi" id="homeHi">¡Bóveda desbloqueada!</div>
+      <div class="hi" id="homeHi">¡Hola!</div>
       <p class="muted">Esta es una pantalla temporal. En el próximo paso va aquí tu bóveda de contraseñas, notas y contactos.</p>
-      <button class="ghost" id="btnLogout">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <!-- ===== CONFIGURACIÓN ===== -->
+  <div class="view hidden" id="view-settings">
+    <button class="back" id="backFromSettings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Volver
+    </button>
+    <div class="icon-top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    </div>
+    <h1 class="tt">Configuración</h1>
+    <p class="sub">Tu cuenta y la seguridad de tu bóveda</p>
+
+    <div class="card">
+      <div class="ok" id="settOk"></div>
+
+      <div class="sect-label">Cuenta</div>
+      <div class="row">
+        <div class="rl"><div class="t" id="settName">—</div><div class="d" id="settEmail">—</div></div>
+      </div>
+
+      <div class="sect-label">Seguridad (opcional)</div>
+      <div class="row">
+        <div class="rl">
+          <div class="t">Clave maestra</div>
+          <div class="d" id="settMkDesc">Capa extra: cifra tus datos con una clave que solo tú conoces.</div>
+        </div>
+        <div class="switch" id="switchMk" role="button"><i></i></div>
+      </div>
+      <div class="row">
+        <div class="rl">
+          <div class="t">Verificación en 2 pasos <span class="soon">Próximamente</span></div>
+          <div class="d">Pide un código extra al iniciar sesión.</div>
+        </div>
+        <div class="switch" id="switchMfa" disabled><i></i></div>
+      </div>
+      <div class="row">
+        <div class="rl">
+          <div class="t">Biometría <span class="soon">Próximamente</span></div>
+          <div class="d">Desbloquear con huella, rostro o PIN del equipo.</div>
+        </div>
+        <div class="switch" id="switchBio" disabled><i></i></div>
+      </div>
+
+      <div class="sect-label">Cuenta</div>
+      <button class="ghost" id="btnLogout" style="width:100%">Cerrar sesión</button>
+
+      <div class="credits">
+        <div class="ct">Code SA — Sxgura Inc. © 2026</div>
+        <div class="social">
+          <a href="https://sxgura.xyz" target="_blank" rel="noopener" title="Sitio web">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
+          </a>
+          <a href="https://instagram.com/sxgura" target="_blank" rel="noopener" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
+          </a>
+          <a href="https://facebook.com/sxgura" target="_blank" rel="noopener" title="Facebook">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 3h-2a4 4 0 00-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -418,7 +536,9 @@ const views = {
   mkcreate: document.getElementById("view-mkcreate"),
   mkunlock: document.getElementById("view-mkunlock"),
   home: document.getElementById("view-home"),
+  settings: document.getElementById("view-settings"),
 };
+let currentUserDoc = null; // último doc de /users/{uid} leído, para no repetir lecturas
 function show(name){
   Object.values(views).forEach(v => v.classList.add("hidden"));
   views[name].classList.remove("hidden");
@@ -597,7 +717,59 @@ document.getElementById("btnLogout").onclick = ()=>{
   signOut(auth);
 };
 
-// ---------- crear clave maestra (primera vez) ----------
+// ---------- configuración ----------
+function renderSettings(){
+  const d = currentUserDoc || {};
+  document.getElementById("settName").textContent = (auth.currentUser && auth.currentUser.displayName) || d.nombre || "Sin nombre";
+  document.getElementById("settEmail").textContent = (auth.currentUser && auth.currentUser.email) || d.correo || "";
+  const sw = document.getElementById("switchMk");
+  const mkOn = !!(d && d.mkEnabled);
+  sw.classList.toggle("on", mkOn);
+  document.getElementById("settMkDesc").textContent = mkOn
+    ? "Activada: tus datos se cifran con tu clave maestra."
+    : "Capa extra: cifra tus datos con una clave que solo tú conoces.";
+}
+async function openSettings(){
+  try{
+    const snap = await getDoc(doc(db, "users", auth.currentUser.uid));
+    currentUserDoc = snap.exists() ? snap.data() : null;
+  }catch(err){ /* seguimos con lo que ya teníamos en memoria */ }
+  okBox("settOk", null);
+  renderSettings();
+  show("settings");
+}
+document.getElementById("btnSettings").onclick = openSettings;
+document.getElementById("backFromSettings").onclick = ()=>show("home");
+document.getElementById("backFromMkCreate").onclick = ()=>show("settings");
+
+document.getElementById("switchMk").onclick = async ()=>{
+  const mkOn = !!(currentUserDoc && currentUserDoc.mkEnabled);
+  if(!mkOn){
+    // activarla: pasamos al formulario de creación de clave maestra
+    document.getElementById("mkcPass").value = "";
+    document.getElementById("mkcPass2").value = "";
+    errBox("mkcErr", null);
+    show("mkcreate");
+    return;
+  }
+  // desactivarla
+  const sure = confirm("¿Desactivar la clave maestra? Si ya cifraste datos con ella, dejarás de poder abrirlos.");
+  if(!sure) return;
+  try{
+    await setDoc(doc(db, "users", auth.currentUser.uid), {
+      mkEnabled: false, mkSalt: null, mkIv: null, mkCheck: null,
+    }, { merge: true });
+    masterKey = null;
+    currentUserDoc = { ...(currentUserDoc||{}), mkEnabled:false, mkSalt:null, mkIv:null, mkCheck:null };
+    renderSettings();
+    okBox("settOk", "Clave maestra desactivada.");
+  }catch(err){
+    okBox("settOk", null);
+    alert("No se pudo desactivar la clave maestra. Revisa tu conexión e intenta de nuevo.");
+  }
+};
+
+// ---------- crear clave maestra (opcional, desde Configuración) ----------
 document.getElementById("formMkCreate").addEventListener("submit", async (e)=>{
   e.preventDefault();
   errBox("mkcErr", null);
@@ -616,14 +788,17 @@ document.getElementById("formMkCreate").addEventListener("submit", async (e)=>{
     const key = await deriveMasterKey(p1, salt);
     const { iv, ct } = await mkEncryptCheck(key);
     await setDoc(doc(db, "users", auth.currentUser.uid), {
-      mkSalt: salt, mkIv: iv, mkCheck: ct, mkCreated: Date.now(),
+      mkSalt: salt, mkIv: iv, mkCheck: ct, mkCreated: Date.now(), mkEnabled: true,
       nombre: auth.currentUser.displayName || "",
       correo: auth.currentUser.email || "",
     }, { merge: true });
     masterKey = key;
+    currentUserDoc = { ...(currentUserDoc||{}), mkSalt:salt, mkIv:iv, mkCheck:ct, mkEnabled:true };
     document.getElementById("mkcPass").value = "";
     document.getElementById("mkcPass2").value = "";
-    goHome();
+    renderSettings();
+    okBox("settOk", "Clave maestra activada.");
+    show("settings");
   }catch(err){
     errBox("mkcErr", "No se pudo guardar. Revisa tu conexión e intenta de nuevo.");
   }finally{
@@ -664,7 +839,8 @@ document.getElementById("goForgotMk").onclick = ()=>{
 };
 
 function goHome(){
-  document.getElementById("homeHi").textContent = "¡Bóveda desbloqueada!";
+  const nombre = (auth.currentUser && auth.currentUser.displayName) || "";
+  document.getElementById("homeHi").textContent = nombre ? `¡Hola, ${nombre}!` : "¡Hola!";
   show("home");
 }
 
@@ -673,21 +849,25 @@ onAuthStateChanged(auth, async (user)=>{
   if(!user){
     document.getElementById("splash").classList.add("hide");
     masterKey = null;
+    currentUserDoc = null;
     show("login");
     return;
   }
   try{
     const snap = await getDoc(doc(db, "users", user.uid));
     const d = snap.exists() ? snap.data() : null;
+    currentUserDoc = d;
     document.getElementById("splash").classList.add("hide");
-    if(d && d.mkSalt){
+    // la clave maestra y la verificación en 2 pasos son opcionales: por defecto
+    // (mkEnabled no activado) se entra directo a la bóveda, sin pedir nada extra.
+    if(d && d.mkEnabled === true){
       show("mkunlock");
     } else {
-      show("mkcreate");
+      goHome();
     }
   }catch(err){
     document.getElementById("splash").classList.add("hide");
-    show("mkunlock");
+    goHome();
   }
 });
 </script>
