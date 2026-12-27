@@ -99,6 +99,21 @@
   .field input:focus{border-color:#3a3a3a;box-shadow:none;}
   .field input::selection{background:rgba(255,26,60,.4);color:#fff;}
   .field.invalid input{border-color:var(--red) !important;box-shadow:0 0 0 3px rgba(255,26,60,.16);animation:shake .35s ease;}
+
+  /* quita el fondo claro que pone el navegador al autocompletar/sugerir contraseña */
+  .field input:-webkit-autofill,
+  .field input:-webkit-autofill:hover,
+  .field input:-webkit-autofill:focus,
+  .field input:-webkit-autofill:active{
+    -webkit-text-fill-color:#fff !important;
+    -webkit-box-shadow:0 0 0 1000px #0a0a0a inset !important;
+    box-shadow:0 0 0 1000px #0a0a0a inset !important;
+    caret-color:var(--red2);
+    transition:background-color 99999s ease-in-out 0s;
+  }
+  .field.invalid input:-webkit-autofill{
+    -webkit-box-shadow:0 0 0 1000px #0a0a0a inset, 0 0 0 3px rgba(255,26,60,.16) !important;
+  }
   .eye{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;opacity:.7;padding:4px;}
   .eye svg{width:19px;height:19px;display:block;}
 
@@ -127,6 +142,12 @@
 
   .ok{display:none;margin-bottom:14px;padding:11px 13px;border-radius:12px;background:rgba(80,220,150,.12);border:1px solid rgba(80,220,150,.4);color:#bdf7d8;font-size:13px;line-height:1.4;}
   .ok.show{display:block;}
+
+  .warn{
+    display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;padding:12px 13px;border-radius:12px;
+    background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.35);color:#ffdda6;font-size:12.5px;line-height:1.45;
+  }
+  .warn svg{width:18px;height:18px;flex:none;margin-top:1px;}
 
   .back{display:inline-flex;align-items:center;gap:6px;color:var(--sub);background:none;border:0;cursor:pointer;font-size:13.5px;margin-bottom:16px;}
   .back:hover{color:var(--txt);}
@@ -179,11 +200,11 @@
       <form id="formLogin" novalidate>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
-          <input type="email" id="loginEmail" placeholder="correo@ejemplo.com" autocomplete="email" required />
+          <input type="email" id="loginEmail" placeholder="correo@ejemplo.com" autocomplete="email" />
         </div>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
-          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" required />
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" />
           <button type="button" class="eye" data-for="loginPass">
             <svg viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
@@ -214,22 +235,22 @@
       <form id="formSignup" novalidate>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
-          <input type="text" id="suName" placeholder="Tu nombre" autocomplete="name" required />
+          <input type="text" id="suName" placeholder="Tu nombre" autocomplete="name" />
         </div>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
-          <input type="email" id="suEmail" placeholder="correo@ejemplo.com" autocomplete="email" required />
+          <input type="email" id="suEmail" placeholder="correo@ejemplo.com" autocomplete="email" />
         </div>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
-          <input type="password" id="suPass" placeholder="Crea una contraseña (mín. 6)" autocomplete="new-password" required />
+          <input type="password" id="suPass" placeholder="Crea una contraseña (mín. 6)" autocomplete="new-password" />
           <button type="button" class="eye" data-for="suPass">
             <svg viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
           </button>
         </div>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
-          <input type="password" id="suPass2" placeholder="Repite la contraseña" autocomplete="new-password" required />
+          <input type="password" id="suPass2" placeholder="Repite la contraseña" autocomplete="new-password" />
         </div>
         <button class="primary" id="btnSignup" type="submit">Crear cuenta</button>
       </form>
@@ -256,21 +277,79 @@
       <form id="formForgot" novalidate>
         <div class="field">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/></svg>
-          <input type="email" id="fgEmail" placeholder="correo@ejemplo.com" autocomplete="email" required />
+          <input type="email" id="fgEmail" placeholder="correo@ejemplo.com" autocomplete="email" />
         </div>
         <button class="primary" id="btnForgot" type="submit">Enviar enlace</button>
       </form>
     </div>
   </div>
 
-  <!-- ===== HOME (placeholder del próximo paso) ===== -->
+  <!-- ===== CREAR CLAVE MAESTRA (primera vez) ===== -->
+  <div class="view hidden" id="view-mkcreate">
+    <div class="icon-top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M18 5l3 3"/></svg>
+    </div>
+    <h1 class="tt">Crea tu clave maestra</h1>
+    <p class="sub">Es distinta a tu contraseña de acceso. Cifra todo lo que guardes aquí.</p>
+
+    <div class="card">
+      <div class="warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#ffb020" stroke-width="1.8"><path d="M12 9v4M12 17h.01M10.3 3.9L2.5 18a2 2 0 001.7 3h15.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+        <span>Esta clave nunca se guarda en ningún servidor. Si la olvidas, nadie —ni siquiera tú reinstalando la app— puede recuperar lo que guardes. Elige algo que recuerdes de verdad.</span>
+      </div>
+      <div class="err" id="mkcErr"></div>
+      <form id="formMkCreate" novalidate>
+        <div class="field">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+          <input type="password" id="mkcPass" placeholder="Nueva clave maestra (mín. 8)" autocomplete="new-password" />
+          <button type="button" class="eye" data-for="mkcPass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <div class="field">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+          <input type="password" id="mkcPass2" placeholder="Repite la clave maestra" autocomplete="new-password" />
+        </div>
+        <button class="primary" id="btnMkCreate" type="submit">Guardar y continuar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== DESBLOQUEAR CON CLAVE MAESTRA ===== -->
+  <div class="view hidden" id="view-mkunlock">
+    <div class="icon-top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="4" y="11" width="16" height="9" rx="2"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+    </div>
+    <h1 class="tt">Desbloquea tu bóveda</h1>
+    <p class="sub">Escribe tu clave maestra para ver tus datos</p>
+
+    <div class="card">
+      <div class="err" id="mkuErr"></div>
+      <form id="formMkUnlock" novalidate>
+        <div class="field">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+          <input type="password" id="mkuPass" placeholder="Tu clave maestra" autocomplete="current-password" />
+          <button type="button" class="eye" data-for="mkuPass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <button class="primary" id="btnMkUnlock" type="submit">Desbloquear</button>
+      </form>
+      <div class="links">
+        <button class="link" id="goForgotMk">¿Olvidaste tu clave maestra?</button>
+        <span class="muted" style="font-size:12.5px">Esta es distinta a la contraseña de tu cuenta</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== HOME (placeholder del próximo paso: bóveda) ===== -->
   <div class="view hidden" id="view-home">
     <div class="card" id="home">
       <div class="icon-top">
         <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l7 3.2v6.1c0 5-3 8.9-7 10.7-4-1.8-7-5.7-7-10.7V5.2L12 2z" fill="#fff" opacity=".95"/><path d="M9.2 12.3l2 2 3.6-4.4" stroke="#ff1a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       </div>
-      <div class="hi" id="homeHi">¡Sesión iniciada!</div>
-      <p class="muted">Esta es una pantalla temporal. En el próximo paso va aquí tu configuración de clave maestra y tu bóveda de contraseñas, notas y contactos.</p>
+      <div class="hi" id="homeHi">¡Bóveda desbloqueada!</div>
+      <p class="muted">Esta es una pantalla temporal. En el próximo paso va aquí tu bóveda de contraseñas, notas y contactos.</p>
       <button class="ghost" id="btnLogout">Cerrar sesión</button>
     </div>
   </div>
@@ -284,6 +363,9 @@ import {
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+  getFirestore, doc, getDoc, setDoc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBbPTwktbNmjBrZCCT_oiTnwNu6hr6YJV8",
@@ -297,13 +379,44 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
+const db = getFirestore(app);
 const google = new GoogleAuthProvider();
+
+// ---------- clave maestra: cifrado local, nunca se manda la clave en sí ----------
+let masterKey = null; // CryptoKey, solo vive en memoria mientras la pestaña está abierta
+
+function bufToB64(buf){ return btoa(String.fromCharCode(...new Uint8Array(buf))); }
+function b64ToBuf(b64){ return Uint8Array.from(atob(b64), c => c.charCodeAt(0)); }
+
+async function deriveMasterKey(password, saltB64){
+  const salt = b64ToBuf(saltB64);
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey(
+    { name:"PBKDF2", salt, iterations:150000, hash:"SHA-256" },
+    base,
+    { name:"AES-GCM", length:256 },
+    false,
+    ["encrypt","decrypt"]
+  );
+}
+async function mkEncryptCheck(key){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, new TextEncoder().encode("codesa-ok"));
+  return { iv: bufToB64(iv), ct: bufToB64(ct) };
+}
+async function mkVerifyCheck(key, ivB64, ctB64){
+  const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBuf(ivB64)}, key, b64ToBuf(ctB64));
+  return new TextDecoder().decode(pt) === "codesa-ok";
+}
 
 // ---------- helpers de vistas ----------
 const views = {
   login: document.getElementById("view-login"),
   signup: document.getElementById("view-signup"),
   forgot: document.getElementById("view-forgot"),
+  mkcreate: document.getElementById("view-mkcreate"),
+  mkunlock: document.getElementById("view-mkunlock"),
   home: document.getElementById("view-home"),
 };
 function show(name){
@@ -406,6 +519,18 @@ document.getElementById("formLogin").addEventListener("submit", async (e)=>{
   errBox("loginErr", null);
   const email = document.getElementById("loginEmail").value.trim();
   const pass = document.getElementById("loginPass").value;
+
+  const missing = [];
+  if(!email) missing.push("loginEmail");
+  if(!pass) missing.push("loginPass");
+  if(missing.length){
+    markInvalid(missing);
+    errBox("loginErr", missing.length === 2
+      ? "Completa el correo y la contraseña."
+      : (missing[0] === "loginEmail" ? "Completa el campo de correo." : "Completa el campo de contraseña."));
+    return;
+  }
+
   const btn = document.getElementById("btnLogin");
   loading(btn, true, "Entrando...");
   try{
@@ -426,8 +551,15 @@ document.getElementById("formSignup").addEventListener("submit", async (e)=>{
   const email = document.getElementById("suEmail").value.trim();
   const pass = document.getElementById("suPass").value;
   const pass2 = document.getElementById("suPass2").value;
-  if(pass !== pass2){ errBox("signupErr", "Las contraseñas no coinciden."); return; }
-  if(!name){ errBox("signupErr", "Escribe tu nombre."); return; }
+
+  const missing = [];
+  if(!name) missing.push("suName");
+  if(!email) missing.push("suEmail");
+  if(!pass) missing.push("suPass");
+  if(!pass2) missing.push("suPass2");
+  if(missing.length){ markInvalid(missing); errBox("signupErr", "Completa todos los campos."); return; }
+  if(pass !== pass2){ markInvalid(["suPass","suPass2"]); errBox("signupErr", "Las contraseñas no coinciden."); return; }
+
   const btn = document.getElementById("btnSignup");
   loading(btn, true, "Creando...");
   try{
@@ -446,6 +578,7 @@ document.getElementById("formForgot").addEventListener("submit", async (e)=>{
   errBox("forgotErr", null);
   okBox("forgotOk", null);
   const email = document.getElementById("fgEmail").value.trim();
+  if(!email){ markInvalid(["fgEmail"]); errBox("forgotErr", "Completa el campo de correo."); return; }
   const btn = document.getElementById("btnForgot");
   loading(btn, true, "Enviando...");
   try{
@@ -459,16 +592,102 @@ document.getElementById("formForgot").addEventListener("submit", async (e)=>{
 });
 
 // ---------- cerrar sesión ----------
-document.getElementById("btnLogout").onclick = ()=> signOut(auth);
+document.getElementById("btnLogout").onclick = ()=>{
+  masterKey = null;
+  signOut(auth);
+};
+
+// ---------- crear clave maestra (primera vez) ----------
+document.getElementById("formMkCreate").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  errBox("mkcErr", null);
+  const p1 = document.getElementById("mkcPass").value;
+  const p2 = document.getElementById("mkcPass2").value;
+  if(!p1 || !p2){
+    const missing = []; if(!p1) missing.push("mkcPass"); if(!p2) missing.push("mkcPass2");
+    markInvalid(missing); errBox("mkcErr", "Completa los dos campos."); return;
+  }
+  if(p1.length < 8){ markInvalid(["mkcPass"]); errBox("mkcErr","Usa al menos 8 caracteres."); return; }
+  if(p1 !== p2){ markInvalid(["mkcPass","mkcPass2"]); errBox("mkcErr","Las dos claves no coinciden."); return; }
+  const btn = document.getElementById("btnMkCreate");
+  loading(btn, true, "Protegiendo...");
+  try{
+    const salt = bufToB64(crypto.getRandomValues(new Uint8Array(16)));
+    const key = await deriveMasterKey(p1, salt);
+    const { iv, ct } = await mkEncryptCheck(key);
+    await setDoc(doc(db, "users", auth.currentUser.uid), {
+      mkSalt: salt, mkIv: iv, mkCheck: ct, mkCreated: Date.now(),
+      nombre: auth.currentUser.displayName || "",
+      correo: auth.currentUser.email || "",
+    }, { merge: true });
+    masterKey = key;
+    document.getElementById("mkcPass").value = "";
+    document.getElementById("mkcPass2").value = "";
+    goHome();
+  }catch(err){
+    errBox("mkcErr", "No se pudo guardar. Revisa tu conexión e intenta de nuevo.");
+  }finally{
+    loading(btn, false);
+  }
+});
+
+// ---------- desbloquear con clave maestra ----------
+document.getElementById("formMkUnlock").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  errBox("mkuErr", null);
+  const pass = document.getElementById("mkuPass").value;
+  if(!pass){ markInvalid(["mkuPass"]); errBox("mkuErr", "Completa el campo de tu clave maestra."); return; }
+  const btn = document.getElementById("btnMkUnlock");
+  loading(btn, true, "Verificando...");
+  try{
+    const snap = await getDoc(doc(db, "users", auth.currentUser.uid));
+    const d = snap.data();
+    const key = await deriveMasterKey(pass, d.mkSalt);
+    const ok = await mkVerifyCheck(key, d.mkIv, d.mkCheck).catch(()=>false);
+    if(!ok){
+      errBox("mkuErr", "Clave maestra incorrecta.");
+      markInvalid(["mkuPass"]);
+      return;
+    }
+    masterKey = key;
+    document.getElementById("mkuPass").value = "";
+    goHome();
+  }catch(err){
+    errBox("mkuErr", "No se pudo verificar. Revisa tu conexión e intenta de nuevo.");
+  }finally{
+    loading(btn, false);
+  }
+});
+
+document.getElementById("goForgotMk").onclick = ()=>{
+  errBox("mkuErr", "Esta clave no se puede recuperar: no se guarda en ningún lado. Si la olvidaste, tendrías que empezar de nuevo y perderías lo que ya guardaste.", false);
+};
+
+function goHome(){
+  document.getElementById("homeHi").textContent = "¡Bóveda desbloqueada!";
+  show("home");
+}
 
 // ---------- estado de sesión ----------
-onAuthStateChanged(auth, (user)=>{
-  document.getElementById("splash").classList.add("hide");
-  if(user){
-    document.getElementById("homeHi").textContent = "¡Hola, " + (user.displayName || user.email) + "!";
-    show("home");
-  } else {
+onAuthStateChanged(auth, async (user)=>{
+  if(!user){
+    document.getElementById("splash").classList.add("hide");
+    masterKey = null;
     show("login");
+    return;
+  }
+  try{
+    const snap = await getDoc(doc(db, "users", user.uid));
+    const d = snap.exists() ? snap.data() : null;
+    document.getElementById("splash").classList.add("hide");
+    if(d && d.mkSalt){
+      show("mkunlock");
+    } else {
+      show("mkcreate");
+    }
+  }catch(err){
+    document.getElementById("splash").classList.add("hide");
+    show("mkunlock");
   }
 });
 </script>
