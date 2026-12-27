@@ -210,6 +210,49 @@
   }
   .social a:hover{color:#fff;border-color:var(--line);}
   .social a svg{width:17px;height:17px;}
+
+  /* ---------- bóveda ---------- */
+  .vsearch{position:relative;margin-bottom:14px;}
+  .vsearch svg.ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;opacity:.5;}
+  .vsearch input{
+    width:100%;padding:12px 14px 12px 40px;border-radius:14px;background:#0a0a0a;border:1px solid #272727;
+    color:#fff;font-size:14.5px;outline:none;
+  }
+  .vsearch input::placeholder{color:#5c5c5c;}
+  .vempty{text-align:center;padding:40px 10px;color:var(--sub);}
+  .vempty svg{width:40px;height:40px;opacity:.35;margin-bottom:10px;}
+  .vlist{display:flex;flex-direction:column;gap:10px;padding-bottom:80px;}
+  .vitem{
+    display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;
+    background:#0a0a0a;border:1px solid #1a1a1a;cursor:pointer;text-align:left;width:100%;
+  }
+  .vitem:hover{border-color:var(--line);}
+  .vitem .vav{
+    width:42px;height:42px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:16px;
+    display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .vitem .vinfo{min-width:0;flex:1;}
+  .vitem .vinfo .vt{font-weight:700;font-size:14.5px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .vitem .vinfo .vs{font-size:12.5px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+  .vitem .vchev{flex:none;opacity:.4;width:16px;height:16px;}
+  .fab{
+    position:fixed;right:22px;bottom:26px;width:58px;height:58px;border-radius:50%;border:0;
+    background:var(--red);color:#fff;box-shadow:0 10px 28px rgba(255,26,60,.45);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:10;
+  }
+  .fab svg{width:26px;height:26px;}
+  .fab:active{transform:scale(.95);}
+  textarea.ta{
+    width:100%;padding:13px 14px;border-radius:14px;background:#0a0a0a;border:1px solid #272727;
+    color:var(--txt);font-size:14.5px;outline:none;resize:vertical;min-height:90px;font-family:inherit;
+  }
+  textarea.ta::placeholder{color:#5c5c5c;}
+  .field.notag input, .field.notag textarea{padding-left:14px;}
+  .danger{
+    width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,26,60,.4);background:rgba(255,26,60,.08);
+    color:#ff6b7e;font-weight:700;cursor:pointer;margin-top:10px;
+  }
+  .danger:hover{background:rgba(255,26,60,.16);}
 </style>
 </head>
 <body>
@@ -401,12 +444,69 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
       </button>
     </div>
-    <div class="card" id="home">
-      <div class="icon-top">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 2l7 3.2v6.1c0 5-3 8.9-7 10.7-4-1.8-7-5.7-7-10.7V5.2L12 2z" fill="#fff" opacity=".95"/><path d="M9.2 12.3l2 2 3.6-4.4" stroke="#ff1a3c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </div>
-      <div class="hi" id="homeHi">¡Hola!</div>
-      <p class="muted">Esta es una pantalla temporal. En el próximo paso va aquí tu bóveda de contraseñas, notas y contactos.</p>
+    <div class="hi" id="homeHi" style="margin-bottom:14px">¡Hola!</div>
+
+    <div class="vsearch">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      <input type="text" id="vSearch" placeholder="Buscar por categoría, correo o usuario..." />
+    </div>
+
+    <div id="vaultEmpty" class="vempty hidden">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M7 7V5a5 5 0 0110 0v2"/></svg>
+      <div>Tu bóveda está vacía.</div>
+      <div style="font-size:12.5px;margin-top:4px">Toca el botón rojo para guardar tu primera contraseña, nota o contacto.</div>
+    </div>
+
+    <div id="vaultList" class="vlist"></div>
+
+    <button class="fab" id="btnAddItem" title="Agregar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <!-- ===== CREAR / EDITAR ÍTEM DE LA BÓVEDA ===== -->
+  <div class="view hidden" id="view-item" style="max-width:460px">
+    <button class="back" id="backFromItem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Volver
+    </button>
+    <h1 class="tt" id="itemTitle" style="text-align:left;font-size:21px">Nuevo elemento</h1>
+    <p class="sub" style="text-align:left;margin-bottom:18px" id="itemSub">Guarda correos, contraseñas, contactos o notas</p>
+
+    <div class="card">
+      <div class="err" id="itemErr"></div>
+      <form id="formItem" novalidate>
+        <input type="hidden" id="itemId" value="" />
+        <label>Categoría</label>
+        <div class="field notag">
+          <input type="text" id="itCategoria" placeholder="Ej: Facebook, Banco, Mamá..." />
+        </div>
+        <label>Correo</label>
+        <div class="field notag">
+          <input type="email" id="itCorreo" placeholder="correo@ejemplo.com" autocomplete="off" />
+        </div>
+        <label>Teléfono</label>
+        <div class="field notag">
+          <input type="tel" id="itTelefono" placeholder="+57 300 000 0000" autocomplete="off" />
+        </div>
+        <label>Usuario</label>
+        <div class="field notag">
+          <input type="text" id="itUsuario" placeholder="Nombre de usuario" autocomplete="off" />
+        </div>
+        <label>Contraseña</label>
+        <div class="field">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
+          <input type="password" id="itPass" placeholder="Contraseña" autocomplete="new-password" />
+          <button type="button" class="eye" data-for="itPass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+        <label>Notas</label>
+        <div class="field notag">
+          <textarea class="ta" id="itNota" placeholder="Texto, notas largas, lo que necesites recordar..."></textarea>
+        </div>
+        <button class="primary" id="btnItemSave" type="submit">Guardar</button>
+        <button class="danger hidden" id="btnItemDelete" type="button">Eliminar elemento</button>
+      </form>
     </div>
   </div>
 
@@ -461,10 +561,10 @@
           <a href="https://sxgura.xyz" target="_blank" rel="noopener" title="Sitio web">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 010 20M12 2a15 15 0 000 20"/></svg>
           </a>
-          <a href="https://instagram.com/sxgura" target="_blank" rel="noopener" title="Instagram">
+          <a href="https://www.instagram.com/sxgurabrrokall?knvt=NTMxZDc2Y2t1MnY1" target="_blank" rel="noopener" title="Instagram">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1"/></svg>
           </a>
-          <a href="https://facebook.com/sxgura" target="_blank" rel="noopener" title="Facebook">
+          <a href="https://www.facebook.com/ellsxguraaa" target="_blank" rel="noopener" title="Facebook">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M15 3h-2a4 4 0 00-4 4v3H7v4h2v7h4v-7h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
           </a>
         </div>
@@ -482,7 +582,7 @@ import {
   sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, setDoc
+  getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -537,8 +637,10 @@ const views = {
   mkunlock: document.getElementById("view-mkunlock"),
   home: document.getElementById("view-home"),
   settings: document.getElementById("view-settings"),
+  item: document.getElementById("view-item"),
 };
 let currentUserDoc = null; // último doc de /users/{uid} leído, para no repetir lecturas
+let vaultItems = []; // ítems de la bóveda ya descifrados, en memoria
 function show(name){
   Object.values(views).forEach(v => v.classList.add("hidden"));
   views[name].classList.remove("hidden");
@@ -842,7 +944,163 @@ function goHome(){
   const nombre = (auth.currentUser && auth.currentUser.displayName) || "";
   document.getElementById("homeHi").textContent = nombre ? `¡Hola, ${nombre}!` : "¡Hola!";
   show("home");
+  loadVault();
 }
+
+// ---------- bóveda: cargar, listar, buscar ----------
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function loadVault(){
+  vaultItems = [];
+  try{
+    const snap = await getDocs(collection(db, "users", auth.currentUser.uid, "items"));
+    for(const d of snap.docs){
+      const raw = d.data();
+      let obj;
+      if(raw.enc){
+        if(!masterKey) continue; // no debería pasar: la bóveda ya estaría desbloqueada
+        try{
+          const pt = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64ToBuf(raw.iv)}, masterKey, b64ToBuf(raw.ct));
+          obj = JSON.parse(new TextDecoder().decode(pt));
+        }catch(e){ continue; }
+      }else{
+        obj = { categoria: raw.categoria||"", correo: raw.correo||"", telefono: raw.telefono||"", usuario: raw.usuario||"", contrasena: raw.contrasena||"", nota: raw.nota||"" };
+      }
+      vaultItems.push({ id: d.id, enc: !!raw.enc, ...obj });
+    }
+  }catch(err){ /* dejamos la lista como esté; el usuario puede reintentar reabriendo la bóveda */ }
+  vaultItems.sort((a,b)=> (a.categoria||"").localeCompare(b.categoria||"", "es"));
+  renderVaultList();
+}
+
+function renderVaultList(){
+  const q = (document.getElementById("vSearch").value || "").toLowerCase().trim();
+  const list = document.getElementById("vaultList");
+  const empty = document.getElementById("vaultEmpty");
+  list.innerHTML = "";
+
+  if(vaultItems.length === 0){
+    empty.classList.remove("hidden");
+    return;
+  }
+  empty.classList.add("hidden");
+
+  const filtered = vaultItems.filter(it=>{
+    if(!q) return true;
+    return [it.categoria, it.correo, it.usuario, it.telefono].some(v => (v||"").toLowerCase().includes(q));
+  });
+
+  if(filtered.length === 0){
+    list.innerHTML = '<div class="vempty" style="padding:24px 6px">Sin resultados para esa búsqueda.</div>';
+    return;
+  }
+
+  filtered.forEach(it=>{
+    const letter = (it.categoria||"?").trim().charAt(0).toUpperCase() || "?";
+    const sub = it.correo || it.usuario || it.telefono || (it.nota ? it.nota.slice(0,40) : "Sin datos extra");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "vitem";
+    btn.innerHTML =
+      '<div class="vav">'+escapeHtml(letter)+'</div>'+
+      '<div class="vinfo">'+
+        '<div class="vt">'+escapeHtml(it.categoria || "Sin categoría")+'</div>'+
+        '<div class="vs">'+escapeHtml(sub)+'</div>'+
+      '</div>'+
+      '<svg class="vchev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>';
+    btn.onclick = ()=> openItemForm(it);
+    list.appendChild(btn);
+  });
+}
+
+document.getElementById("vSearch").addEventListener("input", renderVaultList);
+
+// ---------- bóveda: crear / editar ----------
+function openItemForm(it){
+  document.getElementById("formItem").reset();
+  errBox("itemErr", null);
+  if(it){
+    document.getElementById("itemTitle").textContent = "Editar elemento";
+    document.getElementById("itemSub").textContent = "Modifica o elimina este elemento";
+    document.getElementById("itemId").value = it.id;
+    document.getElementById("itCategoria").value = it.categoria || "";
+    document.getElementById("itCorreo").value = it.correo || "";
+    document.getElementById("itTelefono").value = it.telefono || "";
+    document.getElementById("itUsuario").value = it.usuario || "";
+    document.getElementById("itPass").value = it.contrasena || "";
+    document.getElementById("itNota").value = it.nota || "";
+    document.getElementById("btnItemDelete").classList.remove("hidden");
+  }else{
+    document.getElementById("itemTitle").textContent = "Nuevo elemento";
+    document.getElementById("itemSub").textContent = "Guarda correos, contraseñas, contactos o notas";
+    document.getElementById("itemId").value = "";
+    document.getElementById("btnItemDelete").classList.add("hidden");
+  }
+  show("item");
+}
+
+document.getElementById("btnAddItem").onclick = ()=> openItemForm(null);
+document.getElementById("backFromItem").onclick = ()=> show("home");
+
+document.getElementById("formItem").addEventListener("submit", async (e)=>{
+  e.preventDefault();
+  errBox("itemErr", null);
+  const categoria = document.getElementById("itCategoria").value.trim();
+  const correo = document.getElementById("itCorreo").value.trim();
+  const telefono = document.getElementById("itTelefono").value.trim();
+  const usuario = document.getElementById("itUsuario").value.trim();
+  const contrasena = document.getElementById("itPass").value;
+  const nota = document.getElementById("itNota").value.trim();
+
+  if(!categoria){
+    markInvalid(["itCategoria"]);
+    errBox("itemErr", "Ponle una categoría para identificarlo (ej: Facebook, Banco...).");
+    return;
+  }
+
+  const id = document.getElementById("itemId").value;
+  const btn = document.getElementById("btnItemSave");
+  loading(btn, true, "Guardando...");
+  try{
+    const plain = { categoria, correo, telefono, usuario, contrasena, nota };
+    let payload;
+    if(masterKey){
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, masterKey, new TextEncoder().encode(JSON.stringify(plain)));
+      payload = { enc:true, iv: bufToB64(iv), ct: bufToB64(ct), updatedAt: Date.now() };
+    }else{
+      payload = { enc:false, ...plain, updatedAt: Date.now() };
+    }
+    if(id){
+      await setDoc(doc(db, "users", auth.currentUser.uid, "items", id), payload);
+    }else{
+      payload.createdAt = Date.now();
+      await addDoc(collection(db, "users", auth.currentUser.uid, "items"), payload);
+    }
+    await loadVault();
+    show("home");
+  }catch(err){
+    errBox("itemErr", "No se pudo guardar. Revisa tu conexión e intenta de nuevo.");
+  }finally{
+    loading(btn, false);
+  }
+});
+
+document.getElementById("btnItemDelete").onclick = async ()=>{
+  const id = document.getElementById("itemId").value;
+  if(!id) return;
+  const sure = confirm("¿Eliminar este elemento de tu bóveda? Esta acción no se puede deshacer.");
+  if(!sure) return;
+  try{
+    await deleteDoc(doc(db, "users", auth.currentUser.uid, "items", id));
+    await loadVault();
+    show("home");
+  }catch(err){
+    alert("No se pudo eliminar. Revisa tu conexión e intenta de nuevo.");
+  }
+};
 
 // ---------- estado de sesión ----------
 onAuthStateChanged(auth, async (user)=>{
