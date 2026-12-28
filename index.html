@@ -253,6 +253,74 @@
     color:#ff6b7e;font-weight:700;cursor:pointer;margin-top:10px;
   }
   .danger:hover{background:rgba(255,26,60,.16);}
+
+  /* ---------- icon-top con brillo (2FA y otras pantallas destacadas) ---------- */
+  .icon-top.glow{position:relative;animation:glowpulse 2.4s ease-in-out infinite;}
+  @keyframes glowpulse{
+    0%,100%{box-shadow:0 12px 30px rgba(255,26,60,.35),0 0 0 0 rgba(255,26,60,.35);}
+    50%{box-shadow:0 12px 34px rgba(255,26,60,.55),0 0 0 10px rgba(255,26,60,0);}
+  }
+
+  /* ---------- pasos numerados (2FA) ---------- */
+  .step-mini{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:#d9d9d9;line-height:1.45;margin-bottom:6px;}
+  .step-mini .num{
+    flex:none;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+
+  /* ---------- caja de código secreto TOTP ---------- */
+  .secretbox{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    background:#0a0a0a;border:1px solid #272727;border-radius:14px;padding:14px 16px;margin-bottom:6px;
+  }
+  .secretbox span{font-family:'SFMono-Regular',Consolas,Menlo,monospace;letter-spacing:2px;font-size:15px;color:#fff;word-break:break-all;}
+  .copybtn{
+    flex:none;width:34px;height:34px;border-radius:10px;border:1px solid #272727;background:#111;color:#c9b8cf;
+    display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s,transform .15s;
+  }
+  .copybtn svg{width:16px;height:16px;}
+  .copybtn:active{transform:scale(.9);}
+  .copybtn.copied{background:rgba(80,220,150,.15);border-color:rgba(80,220,150,.5);color:#8af3bf;}
+
+  /* ---------- 6 cajas de código (2FA) ---------- */
+  .codeboxes{display:flex;gap:8px;justify-content:space-between;margin:16px 0 20px;}
+  .codebox{
+    width:100%;aspect-ratio:1/1.15;text-align:center;font-size:22px;font-weight:800;color:#fff;
+    background:#0a0a0a;border:1px solid #272727;border-radius:14px;outline:none;caret-color:var(--red2);
+    transition:border-color .15s,box-shadow .15s,transform .15s;
+  }
+  .codebox:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(255,26,60,.18);transform:translateY(-1px);}
+  .codebox.invalid{border-color:var(--red) !important;box-shadow:0 0 0 3px rgba(255,26,60,.2);animation:shake .35s ease;}
+  .codebox.filled{border-color:#3a3a3a;}
+
+  /* ---------- micro-interacciones generales ---------- */
+  .primary,.gbtn,.ghost,.danger,.iconbtn,.fab,.copybtn,.vitem{position:relative;overflow:hidden;}
+  .ripple{
+    position:absolute;border-radius:50%;transform:scale(0);pointer-events:none;
+    background:rgba(255,255,255,.35);animation:rippleAnim .55s ease-out forwards;
+  }
+  @keyframes rippleAnim{to{transform:scale(2.6);opacity:0;}}
+
+  .iconbtn:active, .fab:active{transform:scale(.92);}
+  .iconbtn, .fab{transition:transform .15s ease, box-shadow .2s ease;}
+
+  .fab{animation:fabpulse 2.6s ease-in-out infinite;}
+  @keyframes fabpulse{
+    0%,100%{box-shadow:0 10px 28px rgba(255,26,60,.45);}
+    50%{box-shadow:0 10px 34px rgba(255,26,60,.65),0 0 0 8px rgba(255,26,60,.08);}
+  }
+
+  /* entrada escalonada de los ítems de la bóveda */
+  .vitem{animation:vrise .4s ease both;transition:border-color .15s ease, transform .1s ease;}
+  .vitem:active{transform:scale(.98);}
+  @keyframes vrise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+  /* interruptor con mejor rebote */
+  .switch{transition:background .25s cubic-bezier(.34,1.56,.64,1),border-color .25s;}
+  .switch i{transition:transform .25s cubic-bezier(.34,1.56,.64,1),background .25s;}
+
+  .iconbtn svg{transition:transform .3s ease;}
+  .iconbtn:hover svg{transform:rotate(45deg);}
 </style>
 </head>
 <body>
@@ -510,6 +578,72 @@
     </div>
   </div>
 
+  <!-- ===== ACTIVAR VERIFICACIÓN EN 2 PASOS ===== -->
+  <div class="view hidden" id="view-2fasetup">
+    <button class="back" id="backFrom2faSetup">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg> Volver
+    </button>
+    <div class="icon-top glow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0110 0v3"/><circle cx="12" cy="16" r="1.6" fill="#fff" stroke="none"/></svg>
+    </div>
+    <h1 class="tt">Verificación en 2 pasos</h1>
+    <p class="sub">Usa Google Authenticator, Authy o cualquier app TOTP</p>
+
+    <div class="card">
+      <div class="err" id="tfaSetupErr"></div>
+      <div class="step-mini">
+        <span class="num">1</span>
+        <span>Abre tu app de autenticación y agrega una cuenta nueva, manualmente.</span>
+      </div>
+      <label>Código secreto</label>
+      <div class="secretbox" id="tfaSecretBox">
+        <span id="tfaSecretText">————&nbsp;————&nbsp;————&nbsp;————</span>
+        <button type="button" class="copybtn" id="btnCopySecret" title="Copiar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>
+        </button>
+      </div>
+
+      <div class="step-mini" style="margin-top:18px">
+        <span class="num">2</span>
+        <span>Escribe aquí el código de 6 dígitos que te muestra la app para confirmar.</span>
+      </div>
+      <div class="codeboxes" id="tfaSetupBoxes">
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+      </div>
+      <button class="primary" id="btnConfirm2fa" type="button">Confirmar y activar</button>
+    </div>
+  </div>
+
+  <!-- ===== PEDIR CÓDIGO 2FA (login) ===== -->
+  <div class="view hidden" id="view-2fa">
+    <div class="icon-top glow">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V8a5 5 0 0110 0v3"/><circle cx="12" cy="16" r="1.6" fill="#fff" stroke="none"/></svg>
+    </div>
+    <h1 class="tt">Verificación en 2 pasos</h1>
+    <p class="sub">Escribe el código de 6 dígitos de tu app de autenticación</p>
+
+    <div class="card">
+      <div class="err" id="tfaErr"></div>
+      <div class="codeboxes" id="tfaLoginBoxes">
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+        <input maxlength="1" inputmode="numeric" class="codebox" />
+      </div>
+      <button class="primary" id="btnVerify2fa" type="button">Verificar</button>
+      <div class="links">
+        <button class="link" id="goLogoutFrom2fa">¿Perdiste acceso a tu app? Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===== CONFIGURACIÓN ===== -->
   <div class="view hidden" id="view-settings">
     <button class="back" id="backFromSettings">
@@ -539,10 +673,10 @@
       </div>
       <div class="row">
         <div class="rl">
-          <div class="t">Verificación en 2 pasos <span class="soon">Próximamente</span></div>
-          <div class="d">Pide un código extra al iniciar sesión.</div>
+          <div class="t">Verificación en 2 pasos</div>
+          <div class="d" id="settMfaDesc">Pide un código de tu app de autenticación al iniciar sesión.</div>
         </div>
-        <div class="switch" id="switchMfa" disabled><i></i></div>
+        <div class="switch" id="switchMfa" role="button"><i></i></div>
       </div>
       <div class="row">
         <div class="rl">
@@ -628,6 +762,76 @@ async function mkVerifyCheck(key, ivB64, ctB64){
   return new TextDecoder().decode(pt) === "codesa-ok";
 }
 
+// ---------- verificación en 2 pasos: TOTP (RFC 6238), 100% local ----------
+const B32_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+function randomBase32Secret(len){
+  len = len || 20;
+  const bytes = crypto.getRandomValues(new Uint8Array(len));
+  let out = "";
+  for(let i=0;i<len;i++) out += B32_ALPHABET[bytes[i] % 32];
+  return out;
+}
+function formatSecret(b32){
+  return (b32.match(/.{1,4}/g) || [b32]).join(" ");
+}
+function base32ToBytes(b32){
+  b32 = b32.toUpperCase().replace(/[^A-Z2-7]/g, "");
+  let bits = "";
+  for(const c of b32){
+    const val = B32_ALPHABET.indexOf(c);
+    if(val === -1) continue;
+    bits += val.toString(2).padStart(5, "0");
+  }
+  const bytes = [];
+  for(let i=0; i+8<=bits.length; i+=8) bytes.push(parseInt(bits.substr(i,8), 2));
+  return new Uint8Array(bytes);
+}
+async function totpAt(secretB32, stepOffset){
+  const keyBytes = base32ToBytes(secretB32);
+  const key = await crypto.subtle.importKey("raw", keyBytes, {name:"HMAC", hash:"SHA-1"}, false, ["sign"]);
+  const counter = Math.floor(Date.now()/1000/30) + (stepOffset||0);
+  const buf = new ArrayBuffer(8);
+  new DataView(buf).setUint32(4, counter);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, buf));
+  const offset = sig[sig.length-1] & 0xf;
+  const bin = ((sig[offset]&0x7f)<<24) | ((sig[offset+1]&0xff)<<16) | ((sig[offset+2]&0xff)<<8) | (sig[offset+3]&0xff);
+  return String(bin % 1000000).padStart(6, "0");
+}
+async function verifyTotp(secretB32, code){
+  for(const off of [0,-1,1]){
+    if((await totpAt(secretB32, off)) === code) return true;
+  }
+  return false;
+}
+
+// ---------- cajas de 6 dígitos (reutilizable para configurar y para pedir el código) ----------
+function wireCodeBoxes(containerId){
+  const boxes = Array.from(document.querySelectorAll("#"+containerId+" .codebox"));
+  boxes.forEach((b, i)=>{
+    b.addEventListener("input", ()=>{
+      b.value = b.value.replace(/[^0-9]/g, "").slice(0,1);
+      b.classList.toggle("filled", !!b.value);
+      if(b.value && boxes[i+1]) boxes[i+1].focus();
+    });
+    b.addEventListener("keydown", (e)=>{
+      if(e.key === "Backspace" && !b.value && boxes[i-1]){ boxes[i-1].focus(); }
+    });
+    b.addEventListener("paste", (e)=>{
+      const text = (e.clipboardData.getData("text")||"").replace(/[^0-9]/g,"");
+      if(!text) return;
+      e.preventDefault();
+      text.split("").slice(0,boxes.length).forEach((ch, j)=>{ if(boxes[j]){ boxes[j].value = ch; boxes[j].classList.add("filled"); } });
+      (boxes[Math.min(text.length,boxes.length)-1] || boxes[0]).focus();
+    });
+  });
+  return {
+    get: ()=> boxes.map(b=>b.value).join(""),
+    clear: ()=> boxes.forEach(b=>{ b.value=""; b.classList.remove("filled","invalid"); }),
+    invalid: ()=>{ boxes.forEach(b=>b.classList.add("invalid")); setTimeout(()=>boxes.forEach(b=>b.classList.remove("invalid")), 600); },
+    focusFirst: ()=>{ if(boxes[0]) boxes[0].focus(); },
+  };
+}
+
 // ---------- helpers de vistas ----------
 const views = {
   login: document.getElementById("view-login"),
@@ -638,9 +842,13 @@ const views = {
   home: document.getElementById("view-home"),
   settings: document.getElementById("view-settings"),
   item: document.getElementById("view-item"),
+  "2fasetup": document.getElementById("view-2fasetup"),
+  "2fa": document.getElementById("view-2fa"),
 };
 let currentUserDoc = null; // último doc de /users/{uid} leído, para no repetir lecturas
 let vaultItems = []; // ítems de la bóveda ya descifrados, en memoria
+let twoFAVerified = false; // se reinicia en cada login nuevo
+let pendingTfaSecret = null; // secreto generado en la pantalla de configuración, antes de confirmarlo
 function show(name){
   Object.values(views).forEach(v => v.classList.add("hidden"));
   views[name].classList.remove("hidden");
@@ -695,6 +903,21 @@ function friendly(err){
   };
   return m[c] || "Algo salió mal. Intenta de nuevo.";
 }
+
+// ---------- efecto ripple (ondas) en botones, tarjetas e íconos ----------
+document.addEventListener("pointerdown", (e)=>{
+  const el = e.target.closest(".primary,.gbtn,.ghost,.danger,.iconbtn,.fab,.copybtn,.vitem");
+  if(!el || el.disabled) return;
+  const r = el.getBoundingClientRect();
+  const size = Math.max(r.width, r.height);
+  const span = document.createElement("span");
+  span.className = "ripple";
+  span.style.width = span.style.height = size+"px";
+  span.style.left = (e.clientX - r.left - size/2)+"px";
+  span.style.top = (e.clientY - r.top - size/2)+"px";
+  el.appendChild(span);
+  setTimeout(()=> span.remove(), 600);
+});
 
 // ---------- mostrar/ocultar contraseña ----------
 document.querySelectorAll(".eye").forEach(btn=>{
@@ -830,6 +1053,13 @@ function renderSettings(){
   document.getElementById("settMkDesc").textContent = mkOn
     ? "Activada: tus datos se cifran con tu clave maestra."
     : "Capa extra: cifra tus datos con una clave que solo tú conoces.";
+
+  const swMfa = document.getElementById("switchMfa");
+  const mfaOn = !!(d && d.twoFAEnabled);
+  swMfa.classList.toggle("on", mfaOn);
+  document.getElementById("settMfaDesc").textContent = mfaOn
+    ? "Activada: te pedimos un código extra al iniciar sesión."
+    : "Pide un código de tu app de autenticación al iniciar sesión.";
 }
 async function openSettings(){
   try{
@@ -869,6 +1099,105 @@ document.getElementById("switchMk").onclick = async ()=>{
     okBox("settOk", null);
     alert("No se pudo desactivar la clave maestra. Revisa tu conexión e intenta de nuevo.");
   }
+};
+
+// ---------- verificación en 2 pasos (opcional, desde Configuración) ----------
+const tfaSetupBoxes = wireCodeBoxes("tfaSetupBoxes");
+const tfaLoginBoxes = wireCodeBoxes("tfaLoginBoxes");
+
+document.getElementById("switchMfa").onclick = async ()=>{
+  const mfaOn = !!(currentUserDoc && currentUserDoc.twoFAEnabled);
+  if(!mfaOn){
+    pendingTfaSecret = randomBase32Secret();
+    document.getElementById("tfaSecretText").textContent = formatSecret(pendingTfaSecret);
+    tfaSetupBoxes.clear();
+    errBox("tfaSetupErr", null);
+    show("2fasetup");
+    tfaSetupBoxes.focusFirst();
+    return;
+  }
+  const sure = confirm("¿Desactivar la verificación en 2 pasos? Ya no se te pedirá un código extra al iniciar sesión.");
+  if(!sure) return;
+  try{
+    await setDoc(doc(db, "users", auth.currentUser.uid), {
+      twoFAEnabled: false, twoFASecret: null,
+    }, { merge: true });
+    currentUserDoc = { ...(currentUserDoc||{}), twoFAEnabled:false, twoFASecret:null };
+    renderSettings();
+    okBox("settOk", "Verificación en 2 pasos desactivada.");
+  }catch(err){
+    alert("No se pudo desactivar. Revisa tu conexión e intenta de nuevo.");
+  }
+};
+
+document.getElementById("backFrom2faSetup").onclick = ()=> show("settings");
+
+document.getElementById("btnCopySecret").onclick = async ()=>{
+  const btn = document.getElementById("btnCopySecret");
+  try{
+    await navigator.clipboard.writeText(pendingTfaSecret || "");
+    btn.classList.add("copied");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>';
+    setTimeout(()=>{
+      btn.classList.remove("copied");
+      btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></svg>';
+    }, 1600);
+  }catch(e){ /* algunos navegadores en apps embebidas no dan permiso; el usuario puede copiarlo a mano */ }
+};
+
+document.getElementById("btnConfirm2fa").onclick = async ()=>{
+  const code = tfaSetupBoxes.get();
+  if(code.length !== 6){ tfaSetupBoxes.invalid(); errBox("tfaSetupErr","Escribe los 6 dígitos."); return; }
+  const btn = document.getElementById("btnConfirm2fa");
+  loading(btn, true, "Verificando...");
+  try{
+    const ok = await verifyTotp(pendingTfaSecret, code);
+    if(!ok){
+      tfaSetupBoxes.invalid();
+      errBox("tfaSetupErr", "Ese código no es correcto. Revisa la hora de tu teléfono e intenta de nuevo.");
+      return;
+    }
+    await setDoc(doc(db, "users", auth.currentUser.uid), {
+      twoFAEnabled: true, twoFASecret: pendingTfaSecret, twoFACreated: Date.now(),
+    }, { merge: true });
+    currentUserDoc = { ...(currentUserDoc||{}), twoFAEnabled:true, twoFASecret:pendingTfaSecret };
+    pendingTfaSecret = null;
+    renderSettings();
+    okBox("settOk", "Verificación en 2 pasos activada.");
+    show("settings");
+  }catch(err){
+    errBox("tfaSetupErr", "No se pudo activar. Revisa tu conexión e intenta de nuevo.");
+  }finally{
+    loading(btn, false);
+  }
+};
+
+document.getElementById("btnVerify2fa").onclick = async ()=>{
+  const code = tfaLoginBoxes.get();
+  if(code.length !== 6){ tfaLoginBoxes.invalid(); errBox("tfaErr","Escribe los 6 dígitos."); return; }
+  const btn = document.getElementById("btnVerify2fa");
+  loading(btn, true, "Verificando...");
+  try{
+    const secret = currentUserDoc && currentUserDoc.twoFASecret;
+    const ok = secret && await verifyTotp(secret, code);
+    if(!ok){
+      tfaLoginBoxes.invalid();
+      errBox("tfaErr", "Código incorrecto. Revisa la hora de tu teléfono e intenta de nuevo.");
+      return;
+    }
+    twoFAVerified = true;
+    tfaLoginBoxes.clear();
+    routeAfterLogin();
+  }catch(err){
+    errBox("tfaErr", "Algo salió mal. Intenta de nuevo.");
+  }finally{
+    loading(btn, false);
+  }
+};
+
+document.getElementById("goLogoutFrom2fa").onclick = ()=>{
+  twoFAVerified = false;
+  signOut(auth);
 };
 
 // ---------- crear clave maestra (opcional, desde Configuración) ----------
@@ -1103,30 +1432,41 @@ document.getElementById("btnItemDelete").onclick = async ()=>{
 };
 
 // ---------- estado de sesión ----------
+// decide a dónde ir después de que Firebase confirma la sesión (y, si aplica, tras el código 2FA):
+// clave maestra y 2FA son opcionales — si no están activadas, se entra directo a la bóveda.
+function routeAfterLogin(){
+  const d = currentUserDoc;
+  if(d && d.twoFAEnabled === true && !twoFAVerified){
+    tfaLoginBoxes.clear();
+    errBox("tfaErr", null);
+    show("2fa");
+    tfaLoginBoxes.focusFirst();
+    return;
+  }
+  if(d && d.mkEnabled === true){
+    show("mkunlock");
+  } else {
+    goHome();
+  }
+}
+
 onAuthStateChanged(auth, async (user)=>{
   if(!user){
     document.getElementById("splash").classList.add("hide");
     masterKey = null;
     currentUserDoc = null;
+    twoFAVerified = false;
     show("login");
     return;
   }
   try{
     const snap = await getDoc(doc(db, "users", user.uid));
-    const d = snap.exists() ? snap.data() : null;
-    currentUserDoc = d;
-    document.getElementById("splash").classList.add("hide");
-    // la clave maestra y la verificación en 2 pasos son opcionales: por defecto
-    // (mkEnabled no activado) se entra directo a la bóveda, sin pedir nada extra.
-    if(d && d.mkEnabled === true){
-      show("mkunlock");
-    } else {
-      goHome();
-    }
+    currentUserDoc = snap.exists() ? snap.data() : null;
   }catch(err){
-    document.getElementById("splash").classList.add("hide");
-    goHome();
+    currentUserDoc = currentUserDoc || null;
   }
+  document.getElementById("splash").classList.add("hide");
+  routeAfterLogin();
 });
 </script>
 </body>
