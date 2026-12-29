@@ -847,6 +847,22 @@
   </button>
 </div>
 
+<script>
+// Salvaguarda de inicio: evita una pantalla de carga infinita si el módulo Firebase
+// no llega a ejecutarse (sin conexión, CDN bloqueado o error de importación).
+window.setTimeout(function(){
+  var splash = document.getElementById('splash');
+  if (!splash || splash.classList.contains('hide')) return;
+  splash.classList.add('hide');
+  var login = document.getElementById('view-login');
+  if (login) login.classList.remove('hidden');
+  var error = document.getElementById('loginErr');
+  if (error) {
+    error.textContent = 'No se pudo iniciar AURIS. Comprueba tu conexión a internet e inténtalo de nuevo.';
+    error.classList.add('show');
+  }
+}, 12000);
+</script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
@@ -1761,8 +1777,10 @@ function routeAfterLogin(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden" && auth.currentUser && readPin()){sessionStorage.removeItem("auris_pin_unlocked");}else if(document.visibilityState==="visible" && auth.currentUser && readPin() && sessionStorage.getItem("auris_pin_unlocked")!=="1"){show("app-lock");}});
 
 onAuthStateChanged(auth, async (user)=>{
+  // La pantalla de carga no debe depender de una lectura de Firestore.
+  // Firebase Auth ya resolvió el estado: ocultamos el splash inmediatamente.
+  document.getElementById("splash")?.classList.add("hide");
   if(!user){
-    document.getElementById("splash").classList.add("hide");
     masterKey = null;
     currentUserDoc = null;
     twoFAVerified = false;
@@ -1771,13 +1789,19 @@ onAuthStateChanged(auth, async (user)=>{
     return;
   }
   try{
-    const snap = await getDoc(doc(db, "users", user.uid));
+    // Evita que una consulta lenta deje la interfaz bloqueada indefinidamente.
+    const snap = await Promise.race([
+      getDoc(doc(db, "users", user.uid)),
+      new Promise((_, reject)=>setTimeout(()=>reject(new Error("firestore-timeout")), 8000))
+    ]);
     currentUserDoc = snap.exists() ? snap.data() : null;
   }catch(err){
+    // Si Firestore está temporalmente fuera de línea, permite continuar
+    // con los datos de cuenta disponibles y muestra la bóveda normalmente.
     currentUserDoc = currentUserDoc || null;
+    console.warn("AURIS: no se pudo leer el perfil de usuario:", err);
   }
   try{ twoFAVerified = sessionStorage.getItem("auris_2fa_verified_uid") === user.uid; }catch(e){ twoFAVerified = false; }
-  document.getElementById("splash").classList.add("hide");
   routeAfterLogin();
 });
 </script>
