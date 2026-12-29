@@ -394,6 +394,18 @@
 
   .iconbtn svg{transition:transform .3s ease;}
   .iconbtn:hover svg{transform:rotate(45deg);}
+
+  .category-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .category-choice{min-height:64px;padding:11px;border-color:#202b39;background:#090d13;}
+  .category-choice.active{border-color:#168cff;background:#0c1a2a;box-shadow:none;}
+  .fab-dock{width:46px;height:46px;right:20px;top:-22px;box-shadow:0 3px 10px rgba(0,0,0,.3);}
+  .iconbtn{width:32px;height:32px;}
+  .iconbtn svg{width:15px;height:15px;}
+  .vitem{background:#080d14;border-color:#1c2b3b;}
+  .vitem:active,.category-choice:active,.fab-dock:active{transform:scale(.98);}
+  .view{animation:rise .28s ease both;}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;}}
+
 </style>
 </head>
 <body>
@@ -610,9 +622,10 @@
 
     <div class="category-grid" id="categoryGrid">
       <button type="button" class="category-choice active" data-type="email"><span class="cat-icon" style="background:#102b4a;color:#55aaff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg></span><span><b>Correo</b><small>Emails y acceso</small></span></button>
+      <button type="button" class="category-choice" data-type="social"><span class="cat-icon" style="background:#302044;color:#c39aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg></span><span><b>Red social</b><small>Instagram, Facebook...</small></span></button>
       <button type="button" class="category-choice" data-type="account"><span class="cat-icon" style="background:#282044;color:#b99aff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><b>Cuenta</b><small>Apps y plataformas</small></span></button>
       <button type="button" class="category-choice" data-type="phone"><span class="cat-icon" style="background:#10372d;color:#50d6a2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M10 18h4"/></svg></span><span><b>Teléfono</b><small>Contactos y números</small></span></button>
-      <button type="button" class="category-choice" data-type="note"><span class="cat-icon" style="background:#3b2b13;color:#ffc46b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><span><b>Nota</b><small>Texto e información</small></span></button>
+      <button type="button" class="category-choice" data-type="note"><span class="cat-icon" style="background:#3b2b13;color:#ffc46b"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg></span><span><b>Texto</b><small>Solo título y contenido</small></span></button>
     </div>
     <div class="card">
       <div class="err" id="itemErr"></div>
@@ -627,12 +640,13 @@
           <input type="text" id="itCategoria" placeholder="Ej: Facebook, Banco, Mamá..." />
         </div>
 
-        <div class="multi-methods" id="accountMethods" data-kind="account">
+        <div class="multi-methods" id="accountMethods" data-kind="account social">
           <div class="method-head"><strong>Correos de acceso</strong><button type="button" class="method-add" id="addAccountEmail">＋ Añadir correo</button></div>
           <div id="accountEmails"></div>
           <div class="method-head"><strong>Números de teléfono</strong><button type="button" class="method-add" id="addAccountPhone">＋ Añadir número</button></div>
           <div id="accountPhones"></div>
-          <div class="method-note">Agrega todos los métodos que utilizas para iniciar sesión en esta cuenta.</div>
+          <div class="method-head"><strong>Correos de recuperación</strong><button type="button" class="method-add" id="addRecoveryEmail">＋ Añadir recuperación</button></div><div id="recoveryEmails"></div>
+          <div class="method-note">Agrega todos los métodos que utilizas para iniciar sesión o recuperar esta cuenta.</div>
         </div>
         <div class="multi-methods" id="phoneMethods" data-kind="phone">
           <div class="method-head"><strong>Números guardados</strong><button type="button" class="method-add" id="addPhoneNumber">＋ Añadir número</button></div>
@@ -653,13 +667,13 @@
         <div class="fieldhint" data-kind="">Escríbelo con o sin indicativo de país.</div>
 
         <label data-label="usuario">Usuario</label>
-        <div class="field" data-kind="account">
+        <div class="field" data-kind="account social">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:#b794f6"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>
           <input type="text" id="itUsuario" placeholder="Nombre de usuario" autocomplete="off" />
         </div>
 
         <label data-label="contrasena">Contraseña</label>
-        <div class="field" data-kind="email account">
+        <div class="field" data-kind="email account social">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:#ffb020"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 118 0v3"/></svg>
           <input type="password" id="itPass" placeholder="Contraseña" autocomplete="new-password" />
           <button type="button" class="eye" data-for="itPass">
@@ -668,13 +682,14 @@
         </div>
 
         <label data-label="nota">Notas / texto</label>
-        <div class="field fieldta" data-kind="email account phone note">
+        <div class="field fieldta" data-kind="email account social phone note">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:#5eead4"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6"/><path d="M8 13h8M8 17h5"/></svg>
           <textarea class="ta" id="itNota" placeholder="Texto, notas largas, lo que necesites recordar..."></textarea>
         </div>
 
         </div>
         <button class="primary" id="btnItemSave" type="submit">Guardar en AURIS</button>
+        <button class="ghost hidden" id="btnArchiveItem" type="button" style="width:100%;margin-top:10px">Archivar elemento</button>
         <button class="danger hidden" id="btnItemDelete" type="button">Eliminar elemento</button>
       </form>
     </div>
@@ -765,7 +780,10 @@
         <div class="rl"><div class="t" id="settName">—</div><div class="d" id="settEmail">—</div></div>
       </div>
 
-      <div class="sect-label">Seguridad (opcional)</div>
+      <div class="row"><div class="rl"><div class="t">Cambiar correo</div><div class="d">Actualizar el correo de acceso de tu cuenta.</div></div><button class="method-add" id="changeAccountEmail" type="button">Cambiar</button></div>
+      <div class="row"><div class="rl"><div class="t">Cambiar contraseña</div><div class="d">Actualizar la contraseña de Firebase.</div></div><button class="method-add" id="changeAccountPassword" type="button">Cambiar</button></div>
+
+      <div class="sect-label">Seguridad</div>
       <div class="row">
         <div class="rl">
           <div class="t">Clave maestra</div>
@@ -781,12 +799,15 @@
         <div class="switch" id="switchMfa" role="button"><i></i></div>
       </div>
       <div class="row">
-        <div class="rl">
-          <div class="t">Biometría <span class="soon">Próximamente</span></div>
-          <div class="d">Desbloquear con huella, rostro o PIN del equipo.</div>
-        </div>
+        <div class="rl"><div class="t">Biometría <span class="soon">Próximamente</span></div><div class="d">Huella o reconocimiento facial mediante integración nativa.</div></div>
         <div class="switch" id="switchBio" disabled><i></i></div>
       </div>
+      <div class="row">
+        <div class="rl"><div class="t">Patrón de seguridad (PIN)</div><div class="d" id="pinStatus">Bloquea AURIS con un código numérico de hasta 10 dígitos.</div></div>
+        <button class="method-add" id="configurePin" type="button">Configurar</button>
+      </div>
+      <div class="row"><div class="rl"><div class="t">Archivo</div><div class="d">Consulta los elementos que hayas archivado.</div></div><button class="method-add" id="openArchive" type="button">Abrir</button></div>
+      <div class="row"><div class="rl"><div class="t">Ayuda</div><div class="d">Información sobre el uso y la protección de AURIS.</div></div><button class="method-add" id="openHelp" type="button">Ver</button></div>
 
       <div class="sect-label">Cuenta</div>
       <button class="ghost" id="btnLogout" style="width:100%">Cerrar sesión</button>
@@ -810,6 +831,17 @@
   </div>
 
 </div>
+
+<!-- ===== BLOQUEO PIN / PATRÓN NUMÉRICO ===== -->
+<div class="view hidden" id="view-pin" style="max-width:460px">
+  <button class="back" id="backFromPin">‹ Volver</button>
+  <h1 class="tt" style="text-align:left">Patrón de seguridad</h1>
+  <p class="sub" style="text-align:left">Crea un PIN numérico de 4 a 10 dígitos para bloquear esta aplicación en este dispositivo.</p>
+  <div class="card"><div class="err" id="pinErr"></div><label for="pinOne">Nuevo PIN</label><div class="field notag"><input id="pinOne" type="password" inputmode="numeric" maxlength="10" pattern="[0-9]{4,10}" placeholder="Entre 4 y 10 números" autocomplete="off"></div><label for="pinTwo">Confirmar PIN</label><div class="field notag"><input id="pinTwo" type="password" inputmode="numeric" maxlength="10" pattern="[0-9]{4,10}" placeholder="Repite el PIN" autocomplete="off"></div><button class="primary" id="savePin" type="button">Guardar PIN</button><button class="danger" id="removePin" type="button">Desactivar PIN</button></div>
+</div>
+<div class="view hidden" id="view-archive" style="max-width:460px"><button class="back" id="backFromArchive">‹ Volver</button><h1 class="tt" style="text-align:left">Archivo</h1><p class="sub" style="text-align:left">Elementos que has apartado de tu bóveda principal.</p><div id="archiveList" class="vlist"></div><div id="archiveEmpty" class="vempty hidden">No tienes elementos archivados.</div></div>
+<div class="view hidden" id="view-help" style="max-width:460px"><button class="back" id="backFromHelp">‹ Volver</button><h1 class="tt" style="text-align:left">Ayuda de AURIS</h1><div class="card"><p class="muted">AURIS organiza correos, cuentas, redes sociales, teléfonos y textos privados.</p><p class="muted">Usa una clave maestra para cifrar los datos antes de guardarlos. No la olvides: no se puede recuperar.</p><p class="muted">El PIN bloquea la interfaz de este dispositivo; no reemplaza el cifrado ni la autenticación de tu cuenta.</p><p class="muted">Para soporte: visita sxgura.xyz.</p></div></div>
+<div class="view hidden" id="view-app-lock" style="max-width:420px"><div class="icon-top glow"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div><h1 class="tt">AURIS bloqueado</h1><p class="sub">Introduce tu PIN para continuar.</p><div class="card"><div class="err" id="unlockPinErr"></div><div class="field notag"><input id="unlockPin" type="password" inputmode="numeric" maxlength="10" placeholder="PIN de seguridad" autocomplete="off"></div><button class="primary" id="unlockApp" type="button">Desbloquear</button><button class="ghost" id="logoutLocked" type="button" style="width:100%;margin-top:10px">Cerrar sesión</button></div></div>
 
 <!-- ===== BARRA INFERIOR (navegación tipo app) ===== -->
 <div class="bottombar hidden" id="bottomBar">
@@ -835,7 +867,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/fireba
 import {
   getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
-  sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile
+  sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile, updateEmail, updatePassword
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
@@ -966,6 +998,7 @@ const views = {
   item: document.getElementById("view-item"),
   "2fasetup": document.getElementById("view-2fasetup"),
   "2fa": document.getElementById("view-2fa"),
+  pin: document.getElementById("view-pin"), archive: document.getElementById("view-archive"), help: document.getElementById("view-help"), "app-lock": document.getElementById("view-app-lock"),
 };
 let currentUserDoc = null; // último doc de /users/{uid} leído, para no repetir lecturas
 let vaultItems = []; // ítems de la bóveda ya descifrados, en memoria
@@ -1205,6 +1238,8 @@ async function openSettings(){
   show("settings");
 }
 document.getElementById("navSettings").onclick = openSettings;
+document.getElementById("changeAccountEmail").onclick=async()=>{const value=prompt("Nuevo correo electrónico:",auth.currentUser.email||"");if(!value)return;try{await updateEmail(auth.currentUser,value.trim());await setDoc(doc(db,"users",auth.currentUser.uid),{correo:value.trim()},{merge:true});currentUserDoc={...(currentUserDoc||{}),correo:value.trim()};renderSettings();okBox("settOk","Correo actualizado.");}catch(e){alert("No se pudo cambiar el correo. Firebase puede exigir iniciar sesión nuevamente antes de realizar este cambio.");}};
+document.getElementById("changeAccountPassword").onclick=async()=>{const value=prompt("Nueva contraseña (mínimo 6 caracteres):");if(!value)return;if(value.length<6){alert("La contraseña debe tener al menos 6 caracteres.");return}try{await updatePassword(auth.currentUser,value);alert("Contraseña actualizada.");}catch(e){alert("No se pudo cambiar la contraseña. Por seguridad, Firebase puede exigir volver a iniciar sesión.");}};
 document.getElementById("navHome").onclick = ()=>{ if(views.home.classList.contains("hidden")) goHome(); };
 document.getElementById("backFromSettings").onclick = ()=>goHome();
 document.getElementById("backFromMkCreate").onclick = ()=>show("settings");
@@ -1447,7 +1482,8 @@ function renderVaultList(){
   const empty = document.getElementById("vaultEmpty");
   list.innerHTML = "";
 
-  const n = vaultItems.length;
+  const activeItems = vaultItems.filter(it=>!it.archived);
+  const n = activeItems.length;
   document.getElementById("vaultCount").textContent = n === 0 ? "Tu bóveda" : (n === 1 ? "1 elemento guardado" : n+" elementos guardados");
 
   if(n === 0){
@@ -1456,9 +1492,9 @@ function renderVaultList(){
   }
   empty.classList.add("hidden");
 
-  const filtered = vaultItems.filter(it=>{
+  const filtered = activeItems.filter(it=>{
     if(!q) return true;
-    return [it.categoria, it.correo, it.usuario, it.telefono, it.nota, it.tipo, ...(it.correos||[]), ...(it.telefonos||[])].some(v => (v||"").toLowerCase().includes(q));
+    return [it.categoria, it.correo, it.usuario, it.telefono, it.nota, it.tipo, ...(it.correos||[]), ...(it.correosRecuperacion||[]), ...(it.telefonos||[])].some(v => (v||"").toLowerCase().includes(q));
   });
 
   if(filtered.length === 0){
@@ -1467,7 +1503,7 @@ function renderVaultList(){
   }
 
   filtered.forEach(it=>{
-    const type = it.tipo || (it.nota && !it.correo && !it.usuario && !it.telefono ? "note" : ((it.telefono || (it.telefonos||[]).length) && !it.correo && !it.usuario ? "phone" : (it.usuario || (it.correos||[]).length ? "account" : "email")));
+    const type = it.tipo || (it.nota && !it.correo && !it.usuario && !it.telefono ? "note" : ((it.telefono || (it.telefonos||[]).length) && !it.correo && !it.usuario ? "phone" : (it.tipo==="social" ? "social" : (it.usuario || (it.correos||[]).length ? "account" : "email"))));
     const visual = itemVisual(type);
     let sub, subIcon;
     if(it.correo || (it.correos||[]).length){ sub = it.correo || it.correos[0]; subIcon = ICON_MAIL; if((it.correos||[]).length>1) sub += "  +"+(it.correos.length-1); }
@@ -1497,11 +1533,12 @@ function renderVaultList(){
 function itemVisual(type){
   const icons={
     email:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
+    social:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 010 18M12 3a15 15 0 000 18"/></svg>',
     account:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',
     phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path d="M10 18h4"/></svg>',
     note:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h6"/></svg>'
   };
-  const palette={email:['#102b4a','#55aaff'],account:['#282044','#b99aff'],phone:['#10372d','#50d6a2'],note:['#3b2b13','#ffc46b']};
+  const palette={email:['#102b4a','#55aaff'],social:['#302044','#c39aff'],account:['#282044','#b99aff'],phone:['#10372d','#50d6a2'],note:['#3b2b13','#ffc46b']};
   const p=palette[type]||palette.account; return {icon:icons[type]||icons.account,bg:p[0],color:p[1]};
 }
 
@@ -1539,10 +1576,11 @@ function readMethodInputs(containerId){
 document.getElementById("addAccountEmail").onclick=()=>addMethodInput("accountEmails","email","correo@ejemplo.com");
 document.getElementById("addAccountPhone").onclick=()=>addMethodInput("accountPhones","tel","+57 300 000 0000");
 document.getElementById("addPhoneNumber").onclick=()=>addMethodInput("phoneNumbers","tel","+57 300 000 0000");
+document.getElementById("addRecoveryEmail").onclick=()=>addMethodInput("recoveryEmails","email","correo de recuperación");
 
 // ---------- bóveda: crear / editar ----------
 function setItemType(type){
-  const allowed=["email","account","phone","note"];
+  const allowed=["email","account","social","phone","note"];
   if(!allowed.includes(type)) type="email";
   document.getElementById("itemType").value=type;
   document.querySelectorAll(".category-choice").forEach(b=>b.classList.toggle("active",b.dataset.type===type));
@@ -1550,13 +1588,13 @@ function setItemType(type){
     const kinds=(el.dataset.kind||"").split(/\s+/);
     el.classList.toggle("field-visible",kinds.includes(type));
   });
-  const visibleLabels={email:["correo","contrasena","nota"],account:["usuario","contrasena","nota"],phone:["telefono","nota"],note:["nota"]}[type];
+  const visibleLabels={email:["correo","contrasena","nota"],account:["usuario","contrasena","nota"],social:["usuario","contrasena","nota"],phone:["telefono","nota"],note:["nota"]}[type];
   document.querySelectorAll("label[data-label]").forEach(el=>el.classList.toggle("label-visible",visibleLabels.includes(el.dataset.label)));
-  const titles={email:"Datos del correo",account:"Datos de la cuenta",phone:"Datos del teléfono",note:"Nota de texto"};
-  const labels={email:"Nombre del correo",account:"Nombre de la plataforma",phone:"Nombre del contacto",note:"Título de la nota"};
+  const titles={email:"Datos del correo",account:"Datos de la cuenta",social:"Datos de la red social",phone:"Datos del teléfono",note:"Texto"};
+  const labels={email:"Nombre del correo",account:"Nombre de la cuenta",social:"Red social o plataforma",phone:"Nombre del contacto",note:"Título del texto"};
   document.getElementById("formPanelTitle").textContent=titles[type];
   document.getElementById("categoryLabel").textContent=labels[type];
-  document.getElementById("itCategoria").placeholder={email:"Ej. Gmail, Outlook...",account:"Ej. Instagram, Facebook, banco...",phone:"Ej. Mamá, trabajo...",note:"Ej. Información importante..."}[type];
+  document.getElementById("itCategoria").placeholder={email:"Ej. Gmail, Outlook...",account:"Ej. Cuenta bancaria...",social:"Ej. Instagram, Facebook, TikTok...",phone:"Ej. Mamá, trabajo...",note:"Ej. Información importante..."}[type];
 }
 document.querySelectorAll(".category-choice").forEach(b=>b.addEventListener("click",()=>setItemType(b.dataset.type)));
 document.getElementById("homeSettings").onclick=openSettings;
@@ -1568,26 +1606,31 @@ function openItemForm(it){
     document.getElementById("itemTitle").textContent = "Editar elemento";
     document.getElementById("itemSub").textContent = "Modifica o elimina este elemento";
     document.getElementById("itemId").value = it.id;
-    setItemType(it.tipo || (it.nota && !it.correo && !it.usuario && !it.telefono ? "note" : ((it.telefono || (it.telefonos||[]).length) && !it.correo && !it.usuario ? "phone" : (it.usuario || (it.correos||[]).length ? "account" : "email"))));
+    setItemType(it.tipo || (it.nota && !it.correo && !it.usuario && !it.telefono ? "note" : ((it.telefono || (it.telefonos||[]).length) && !it.correo && !it.usuario ? "phone" : (it.tipo==="social" ? "social" : (it.usuario || (it.correos||[]).length ? "account" : "email")))));
     document.getElementById("itCategoria").value = it.categoria || "";
     document.getElementById("itCorreo").value = it.correo || "";
     document.getElementById("itTelefono").value = it.telefono || "";
     renderMethodInputs("accountEmails", it.correos || (it.correo ? [it.correo] : []), "email", "correo@ejemplo.com");
+    renderMethodInputs("recoveryEmails", it.correosRecuperacion || [], "email", "correo de recuperación");
     renderMethodInputs("accountPhones", it.telefonos || (it.telefono ? [it.telefono] : []), "tel", "+57 300 000 0000");
     renderMethodInputs("phoneNumbers", it.telefonos || (it.telefono ? [it.telefono] : []), "tel", "+57 300 000 0000");
     document.getElementById("itUsuario").value = it.usuario || "";
     document.getElementById("itPass").value = it.contrasena || "";
     document.getElementById("itNota").value = it.nota || "";
     document.getElementById("btnItemDelete").classList.remove("hidden");
+    document.getElementById("btnArchiveItem").classList.remove("hidden");
+    document.getElementById("btnArchiveItem").textContent = it.archived ? "Restaurar de archivo" : "Archivar elemento";
   }else{
     document.getElementById("itemTitle").textContent = "Nuevo elemento";
     document.getElementById("itemSub").textContent = "Guarda correos, contraseñas, contactos o notas";
     document.getElementById("itemId").value = "";
     setItemType("email");
     renderMethodInputs("accountEmails", [""], "email", "correo@ejemplo.com");
+    renderMethodInputs("recoveryEmails", [""], "email", "correo de recuperación");
     renderMethodInputs("accountPhones", [""], "tel", "+57 300 000 0000");
     renderMethodInputs("phoneNumbers", [""], "tel", "+57 300 000 0000");
     document.getElementById("btnItemDelete").classList.add("hidden");
+    document.getElementById("btnArchiveItem").classList.add("hidden");
   }
   show("item");
 }
@@ -1608,6 +1651,7 @@ document.getElementById("formItem").addEventListener("submit", async (e)=>{
   const correos = readMethodInputs("accountEmails");
   const telefonosCuenta = readMethodInputs("accountPhones");
   const telefonosLista = readMethodInputs("phoneNumbers");
+  const correosRecuperacion = readMethodInputs("recoveryEmails");
 
   if(!categoria){
     markInvalid(["itCategoria"]);
@@ -1619,7 +1663,7 @@ document.getElementById("formItem").addEventListener("submit", async (e)=>{
   const btn = document.getElementById("btnItemSave");
   loading(btn, true, "Guardando...");
   try{
-    const plain = { tipo, categoria, correo: tipo === "account" ? (correos[0] || "") : correo, telefono: tipo === "account" ? (telefonosCuenta[0] || "") : (tipo === "phone" ? (telefonosLista[0] || "") : telefono), correos: tipo === "account" ? correos : [], telefonos: tipo === "account" ? telefonosCuenta : (tipo === "phone" ? telefonosLista : []), usuario, contrasena, nota };
+    const plain = { tipo, categoria, correo: (tipo === "account" || tipo === "social" || tipo === "email") ? (correos[0] || correo) : correo, telefono: (tipo === "account" || tipo === "social") ? (telefonosCuenta[0] || "") : (tipo === "phone" ? (telefonosLista[0] || "") : telefono), correos: ["account","social","email"].includes(tipo) ? correos : [], correosRecuperacion: ["account","social","email"].includes(tipo) ? correosRecuperacion : [], telefonos: ["account","social"].includes(tipo) ? telefonosCuenta : (tipo === "phone" ? telefonosLista : []), usuario, contrasena, nota, archived: !!(vaultItems.find(x=>x.id===id)?.archived) };
     let payload;
     if(masterKey){
       const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -1643,6 +1687,19 @@ document.getElementById("formItem").addEventListener("submit", async (e)=>{
   }
 });
 
+document.getElementById("btnArchiveItem").onclick = async ()=>{
+  const id=document.getElementById("itemId").value; if(!id) return;
+  const item=vaultItems.find(x=>x.id===id); if(!item) return;
+  try{
+    const plain={...item, archived:!item.archived}; delete plain.id; delete plain.enc; delete plain.createdAt;
+    let payload;
+    if(masterKey){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},masterKey,new TextEncoder().encode(JSON.stringify(plain)));payload={enc:true,iv:bufToB64(iv),ct:bufToB64(ct),updatedAt:Date.now(),createdAt:item.createdAt||Date.now()};}
+    else payload={...plain,updatedAt:Date.now(),createdAt:item.createdAt||Date.now()};
+    await setDoc(doc(db,"users",auth.currentUser.uid,"items",id),payload);
+    await loadVault(); show("home");
+  }catch(e){alert("No se pudo actualizar el archivo.");}
+};
+
 document.getElementById("btnItemDelete").onclick = async ()=>{
   const id = document.getElementById("itemId").value;
   if(!id) return;
@@ -1657,6 +1714,28 @@ document.getElementById("btnItemDelete").onclick = async ()=>{
   }
 };
 
+// ---------- Archivo, ayuda y PIN local del dispositivo ----------
+function renderArchive(){
+  const box=document.getElementById("archiveList"), empty=document.getElementById("archiveEmpty"); box.innerHTML="";
+  const archived=vaultItems.filter(x=>x.archived);
+  empty.classList.toggle("hidden",archived.length>0);
+  archived.forEach(it=>{const b=document.createElement("button");b.className="vitem";b.type="button";const v=itemVisual(it.tipo||"account");b.innerHTML='<div class="vav" style="background:'+v.bg+';color:'+v.color+'">'+v.icon+'</div><div class="vinfo"><div class="vt">'+escapeHtml(it.categoria||"Sin categoría")+'</div><div class="vs">Archivado · Toca para restaurar o editar</div></div>';b.onclick=()=>openItemForm(it);box.appendChild(b);});
+}
+document.getElementById("openArchive").onclick=()=>{renderArchive();show("archive")};
+document.getElementById("openHelp").onclick=()=>show("help");
+document.getElementById("backFromArchive").onclick=()=>openSettings();
+document.getElementById("backFromHelp").onclick=()=>openSettings();
+const PIN_KEY="auris_device_pin_v1";
+async function pinDigest(pin,salt){const key=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt:new TextEncoder().encode(salt),iterations:180000,hash:"SHA-256"},key,256);return bufToB64(bits);}
+function readPin(){try{return JSON.parse(localStorage.getItem(PIN_KEY)||"null")}catch(e){return null}}
+document.getElementById("configurePin").onclick=()=>{document.getElementById("pinOne").value="";document.getElementById("pinTwo").value="";errBox("pinErr",null);document.getElementById("removePin").classList.toggle("hidden",!readPin());show("pin")};
+document.getElementById("backFromPin").onclick=()=>openSettings();
+document.getElementById("savePin").onclick=async()=>{const a=document.getElementById("pinOne").value,b=document.getElementById("pinTwo").value;if(!/^\d{4,10}$/.test(a)){errBox("pinErr","El PIN debe tener entre 4 y 10 números.");return}if(a!==b){errBox("pinErr","Los PIN no coinciden.");return}try{const salt=bufToB64(crypto.getRandomValues(new Uint8Array(16)));const hash=await pinDigest(a,salt);localStorage.setItem(PIN_KEY,JSON.stringify({salt,hash}));document.getElementById("pinStatus").textContent="PIN configurado en este dispositivo.";await openSettings();}catch(e){errBox("pinErr","No se pudo guardar el PIN en este dispositivo.")}};
+document.getElementById("removePin").onclick=()=>{if(confirm("¿Desactivar el PIN de este dispositivo?")){localStorage.removeItem(PIN_KEY);document.getElementById("pinStatus").textContent="Bloqueo numérico desactivado.";openSettings();}};
+document.getElementById("unlockApp").onclick=async()=>{const pin=document.getElementById("unlockPin").value, saved=readPin();if(!saved)return show("home");const hash=await pinDigest(pin,saved.salt);if(hash!==saved.hash){errBox("unlockPinErr","PIN incorrecto.");return}document.getElementById("unlockPin").value="";sessionStorage.setItem("auris_pin_unlocked","1");if(currentUserDoc && currentUserDoc.mkEnabled && !masterKey){show("mkunlock");}else{goHome();}};
+document.getElementById("logoutLocked").onclick=()=>signOut(auth);
+document.getElementById("pinStatus").textContent=readPin()?"PIN configurado en este dispositivo.":"Bloquea AURIS con un código numérico de hasta 10 dígitos.";
+
 // ---------- estado de sesión ----------
 // decide a dónde ir después de que Firebase confirma la sesión (y, si aplica, tras el código 2FA):
 // clave maestra y 2FA son opcionales — si no están activadas, se entra directo a la bóveda.
@@ -1669,12 +1748,17 @@ function routeAfterLogin(){
     tfaLoginBoxes.focusFirst();
     return;
   }
+  if(readPin() && sessionStorage.getItem("auris_pin_unlocked")!=="1"){
+    show("app-lock");return;
+  }
   if(d && d.mkEnabled === true){
     show("mkunlock");
   } else {
     goHome();
   }
 }
+
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden" && auth.currentUser && readPin()){sessionStorage.removeItem("auris_pin_unlocked");}else if(document.visibilityState==="visible" && auth.currentUser && readPin() && sessionStorage.getItem("auris_pin_unlocked")!=="1"){show("app-lock");}});
 
 onAuthStateChanged(auth, async (user)=>{
   if(!user){
