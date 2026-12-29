@@ -858,21 +858,63 @@ window.setTimeout(function(){
   if (login) login.classList.remove('hidden');
   var error = document.getElementById('loginErr');
   if (error) {
-    error.textContent = 'No se pudo iniciar AURIS. Comprueba tu conexión a internet e inténtalo de nuevo.';
+    error.textContent = 'AURIS tardó demasiado en iniciar. Estado: ' + (window.__AURIS_BOOT_STEP || 'cargando módulos de Firebase') + '. Revisa la conexión o los bloqueadores del navegador.';
     error.classList.add('show');
   }
-}, 12000);
+}, 20000);
 </script>
 <script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
+// Carga tolerante del SDK: intenta Firebase CDN oficial y usa esm.sh como respaldo.
+// Esto evita que un fallo puntual de gstatic deje la aplicación sin ejecutar el módulo.
+window.__AURIS_BOOT_STEP = "Cargando módulos de Firebase";
+const loadAurisSdk = async (officialUrl, fallbackUrl) => {
+  try {
+    return await import(officialUrl);
+  } catch (officialError) {
+    console.warn("AURIS: falló el CDN oficial de Firebase; probando respaldo.", officialError);
+    return await import(fallbackUrl);
+  }
+};
+let appSdk, authSdk, firestoreSdk;
+try {
+  [appSdk, authSdk, firestoreSdk] = await Promise.all([
+    loadAurisSdk(
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js",
+      "https://esm.sh/firebase@10.14.1/app"
+    ),
+    loadAurisSdk(
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js",
+      "https://esm.sh/firebase@10.14.1/auth"
+    ),
+    loadAurisSdk(
+      "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js",
+      "https://esm.sh/firebase@10.14.1/firestore"
+    )
+  ]);
+} catch (sdkError) {
+  console.error("AURIS: no se pudieron cargar los módulos de Firebase.", sdkError);
+  const splash = document.getElementById("splash");
+  splash?.classList.add("hide");
+  const login = document.getElementById("view-login");
+  login?.classList.remove("hidden");
+  const errorBox = document.getElementById("loginErr");
+  if (errorBox) {
+    const detail = sdkError?.message || sdkError?.name || "Error desconocido";
+    errorBox.textContent = "No se pudieron cargar los servicios de AURIS. Revisa tu conexión o bloqueadores del navegador. Detalle: " + detail;
+    errorBox.classList.add("show");
+  }
+  throw sdkError;
+}
+const { initializeApp } = appSdk;
+const {
   getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile, updateEmail, updatePassword
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
+} = authSdk;
+const {
   getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+} = firestoreSdk;
+window.__AURIS_BOOT_STEP = "Inicializando Firebase";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBbPTwktbNmjBrZCCT_oiTnwNu6hr6YJV8",
@@ -884,10 +926,24 @@ const firebaseConfig = {
   measurementId: "G-JN6KG21128"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
-const google = new GoogleAuthProvider();
+let app, auth, db, google;
+try {
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  db = getFirestore(app);
+  google = new GoogleAuthProvider();
+  window.__AURIS_BOOT_STEP = "Esperando estado de autenticación";
+} catch (initError) {
+  console.error("AURIS: error inicializando Firebase.", initError);
+  document.getElementById("splash")?.classList.add("hide");
+  document.getElementById("view-login")?.classList.remove("hidden");
+  const errorBox = document.getElementById("loginErr");
+  if (errorBox) {
+    errorBox.textContent = "Error al inicializar Firebase: " + (initError?.code || initError?.message || "error desconocido");
+    errorBox.classList.add("show");
+  }
+  throw initError;
+}
 
 // ---------- clave maestra: cifrado local, nunca se manda la clave en sí ----------
 let masterKey = null; // CryptoKey, solo vive en memoria mientras la pestaña está abierta
@@ -1777,6 +1833,7 @@ function routeAfterLogin(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden" && auth.currentUser && readPin()){sessionStorage.removeItem("auris_pin_unlocked");}else if(document.visibilityState==="visible" && auth.currentUser && readPin() && sessionStorage.getItem("auris_pin_unlocked")!=="1"){show("app-lock");}});
 
 onAuthStateChanged(auth, async (user)=>{
+  window.__AURIS_BOOT_STEP = "Autenticación lista";
   // La pantalla de carga no debe depender de una lectura de Firestore.
   // Firebase Auth ya resolvió el estado: ocultamos el splash inmediatamente.
   document.getElementById("splash")?.classList.add("hide");
