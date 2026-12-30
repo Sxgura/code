@@ -617,6 +617,7 @@
       </div>
       <div class="home-tools"><button class="iconbtn search-toggle" id="toggleSearch" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg></button></div>
     </div>
+    <div class="home-intro"><div class="hi" id="homeHi">¡Hola!</div><div class="welcome-sub">Tu información, organizada y protegida en un solo lugar.</div></div>
     <div class="vsearch" id="searchPanel">
       <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#c9b8cf" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
       <input type="text" id="vSearch" placeholder="Buscar por categoría, correo o usuario..." />
@@ -858,63 +859,21 @@ window.setTimeout(function(){
   if (login) login.classList.remove('hidden');
   var error = document.getElementById('loginErr');
   if (error) {
-    error.textContent = 'AURIS tardó demasiado en iniciar. Estado: ' + (window.__AURIS_BOOT_STEP || 'cargando módulos de Firebase') + '. Revisa la conexión o los bloqueadores del navegador.';
+    error.textContent = 'No se pudo iniciar AURIS. Comprueba tu conexión a internet e inténtalo de nuevo.';
     error.classList.add('show');
   }
-}, 20000);
+}, 12000);
 </script>
 <script type="module">
-// Carga tolerante del SDK: intenta Firebase CDN oficial y usa esm.sh como respaldo.
-// Esto evita que un fallo puntual de gstatic deje la aplicación sin ejecutar el módulo.
-window.__AURIS_BOOT_STEP = "Cargando módulos de Firebase";
-const loadAurisSdk = async (officialUrl, fallbackUrl) => {
-  try {
-    return await import(officialUrl);
-  } catch (officialError) {
-    console.warn("AURIS: falló el CDN oficial de Firebase; probando respaldo.", officialError);
-    return await import(fallbackUrl);
-  }
-};
-let appSdk, authSdk, firestoreSdk;
-try {
-  [appSdk, authSdk, firestoreSdk] = await Promise.all([
-    loadAurisSdk(
-      "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js",
-      "https://esm.sh/firebase@10.14.1/app"
-    ),
-    loadAurisSdk(
-      "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js",
-      "https://esm.sh/firebase@10.14.1/auth"
-    ),
-    loadAurisSdk(
-      "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js",
-      "https://esm.sh/firebase@10.14.1/firestore"
-    )
-  ]);
-} catch (sdkError) {
-  console.error("AURIS: no se pudieron cargar los módulos de Firebase.", sdkError);
-  const splash = document.getElementById("splash");
-  splash?.classList.add("hide");
-  const login = document.getElementById("view-login");
-  login?.classList.remove("hidden");
-  const errorBox = document.getElementById("loginErr");
-  if (errorBox) {
-    const detail = sdkError?.message || sdkError?.name || "Error desconocido";
-    errorBox.textContent = "No se pudieron cargar los servicios de AURIS. Revisa tu conexión o bloqueadores del navegador. Detalle: " + detail;
-    errorBox.classList.add("show");
-  }
-  throw sdkError;
-}
-const { initializeApp } = appSdk;
-const {
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
   getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult,
   createUserWithEmailAndPassword, signInWithEmailAndPassword,
   sendPasswordResetEmail, onAuthStateChanged, signOut, updateProfile, updateEmail, updatePassword
-} = authSdk;
-const {
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
   getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc
-} = firestoreSdk;
-window.__AURIS_BOOT_STEP = "Inicializando Firebase";
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBbPTwktbNmjBrZCCT_oiTnwNu6hr6YJV8",
@@ -926,24 +885,10 @@ const firebaseConfig = {
   measurementId: "G-JN6KG21128"
 };
 
-let app, auth, db, google;
-try {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  db = getFirestore(app);
-  google = new GoogleAuthProvider();
-  window.__AURIS_BOOT_STEP = "Esperando estado de autenticación";
-} catch (initError) {
-  console.error("AURIS: error inicializando Firebase.", initError);
-  document.getElementById("splash")?.classList.add("hide");
-  document.getElementById("view-login")?.classList.remove("hidden");
-  const errorBox = document.getElementById("loginErr");
-  if (errorBox) {
-    errorBox.textContent = "Error al inicializar Firebase: " + (initError?.code || initError?.message || "error desconocido");
-    errorBox.classList.add("show");
-  }
-  throw initError;
-}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const google = new GoogleAuthProvider();
 
 // ---------- clave maestra: cifrado local, nunca se manda la clave en sí ----------
 let masterKey = null; // CryptoKey, solo vive en memoria mientras la pestaña está abierta
@@ -1293,6 +1238,8 @@ async function openSettings(){
   okBox("settOk", null);
   document.querySelectorAll("[data-settings-tab]").forEach((x,i)=>x.classList.toggle("active",i===0));
   document.querySelectorAll("[data-settings-panel]").forEach((x,i)=>x.classList.toggle("active",i===0));
+  const tabsBar = document.querySelector(".settings-tabs");
+  if(tabsBar) tabsBar.scrollLeft = 0;
   renderSettings();
   show("settings");
 }
@@ -1650,7 +1597,7 @@ function setItemType(type){
     const kinds=(el.dataset.kind||"").split(/\s+/);
     el.classList.toggle("field-visible",kinds.includes(type));
   });
-  const visibleLabels={email:["correo","contrasena","nota"],account:["usuario","contrasena","nota"],social:["usuario","contrasena","nota"],phone:["telefono","nota"],note:["nota"]}[type];
+  const visibleLabels={email:["correo","contrasena","nota"],account:["usuario","contrasena","nota"],social:["usuario","contrasena","nota"],phone:["nota"],note:["nota"]}[type];
   document.querySelectorAll("label[data-label]").forEach(el=>el.classList.toggle("label-visible",visibleLabels.includes(el.dataset.label)));
   const titles={email:"Datos del correo",account:"Datos de la cuenta",social:"Datos de la red social",phone:"Datos del teléfono",note:"Texto"};
   const labels={email:"Nombre del correo",account:"Nombre de la cuenta",social:"Red social o plataforma",phone:"Nombre del contacto",note:"Título del texto"};
@@ -1661,7 +1608,7 @@ function setItemType(type){
 document.querySelectorAll(".category-choice").forEach(b=>b.addEventListener("click",()=>setItemType(b.dataset.type)));
 document.getElementById("toggleSearch").onclick=()=>{const panel=document.getElementById("searchPanel");panel.classList.toggle("open");if(panel.classList.contains("open"))document.getElementById("vSearch").focus();else{document.getElementById("vSearch").value="";renderVaultList();}};
 // Navegación compacta de categorías dentro de Configuración.
-document.querySelectorAll("[data-settings-tab]").forEach(btn=>btn.addEventListener("click",()=>{const tab=btn.dataset.settingsTab;document.querySelectorAll("[data-settings-tab]").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll("[data-settings-panel]").forEach(x=>x.classList.toggle("active",x.dataset.settingsPanel===tab));if(tab==="sessions")renderCurrentSession();if(tab==="archive")renderArchive();}));
+document.querySelectorAll("[data-settings-tab]").forEach(btn=>btn.addEventListener("click",()=>{const tab=btn.dataset.settingsTab;document.querySelectorAll("[data-settings-tab]").forEach(x=>x.classList.toggle("active",x===btn));document.querySelectorAll("[data-settings-panel]").forEach(x=>x.classList.toggle("active",x.dataset.settingsPanel===tab));btn.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});if(tab==="sessions")renderCurrentSession();if(tab==="archive")renderArchive();}));
 function renderCurrentSession(){const el=document.getElementById("sessionCurrentMeta");if(!el||!auth.currentUser)return;const ua=navigator.userAgent||"Dispositivo no identificado";let device="Dispositivo";if(/Android/i.test(ua))device="Android";else if(/iPhone|iPad/i.test(ua))device="iPhone/iPad";else if(/Windows/i.test(ua))device="Windows";else if(/Mac OS/i.test(ua))device="macOS";el.textContent=device+" · " + new Date().toLocaleString("es-CO")+" · Cuenta: "+(auth.currentUser.email||"Proveedor externo")+". IP y ubicación no disponibles desde el cliente.";}
 
 
@@ -1794,7 +1741,6 @@ function renderArchive(){
   archived.forEach(it=>{const b=document.createElement("button");b.className="vitem";b.type="button";const v=itemVisual(it.tipo||"account");b.innerHTML='<div class="vav" style="background:'+v.bg+';color:'+v.color+'">'+v.icon+'</div><div class="vinfo"><div class="vt">'+escapeHtml(it.categoria||"Sin categoría")+'</div><div class="vs">Archivado · Toca para restaurar o editar</div></div>';b.onclick=()=>openItemForm(it);box.appendChild(b);});
 }
 document.getElementById("openArchive").onclick=()=>{renderArchive();show("archive")};
-document.getElementById("openHelp").onclick=()=>show("help");
 document.getElementById("backFromArchive").onclick=()=>openSettings();
 document.getElementById("backFromHelp").onclick=()=>openSettings();
 const PIN_KEY="auris_device_pin_v1";
@@ -1833,7 +1779,6 @@ function routeAfterLogin(){
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden" && auth.currentUser && readPin()){sessionStorage.removeItem("auris_pin_unlocked");}else if(document.visibilityState==="visible" && auth.currentUser && readPin() && sessionStorage.getItem("auris_pin_unlocked")!=="1"){show("app-lock");}});
 
 onAuthStateChanged(auth, async (user)=>{
-  window.__AURIS_BOOT_STEP = "Autenticación lista";
   // La pantalla de carga no debe depender de una lectura de Firestore.
   // Firebase Auth ya resolvió el estado: ocultamos el splash inmediatamente.
   document.getElementById("splash")?.classList.add("hide");
